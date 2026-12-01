@@ -33,7 +33,7 @@ def git_version(version):
     git_hash = None
     try:
         p = subprocess.Popen(
-            ["git", "-c", "log.showSignature=false", "log", "-1", '--format="%H %aI"'],
+            ["git", "describe"],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             cwd=os.path.dirname(__file__),
@@ -43,18 +43,12 @@ def git_version(version):
     else:
         out, _ = p.communicate()
         if p.returncode == 0:
-            git_hash, git_date = (
-                out.decode("utf-8")
-                .strip()
-                .replace('"', "")
-                .split("T")[0]
-                .replace("-", "")
-                .split()
-            )
+            if "-" in out.decode("utf-8"):
+                _, n_commits, git_hash = out.decode("utf-8").strip().split("-")
 
-            # Only attach git tag to development versions
-            if "dev" in version:
-                version += f"+git{git_date}.{git_hash[:7]}"
+                # Only attach git tag to development versions
+                if "dev" in version:
+                    version += f"+{n_commits}.{git_hash[:7]}"
 
     return version, git_hash
 
