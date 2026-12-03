@@ -88,10 +88,14 @@ class LinearRing(LineString):
             ):
                 pass
             else:
-                coordinates = [
-                    o.coords[0] if isinstance(o, Point) else [float(c) for c in o]
-                    for o in coordinates
-                ]
+                # check coordinates on points
+                def _coords(o):
+                    if isinstance(o, Point):
+                        return o.coords[0]
+                    else:
+                        return [float(c) for c in o]
+
+                coordinates = [_coords(o) for o in coordinates]
 
         if len(coordinates) == 0:
             # empty geometry
