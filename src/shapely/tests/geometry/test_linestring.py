@@ -57,12 +57,16 @@ def test_from_inner_generators(constructor, dimensions):
 
 
 @pytest.mark.parametrize(
-    "coords",
-    [[(1, 2, 3), (4, 5)], [(1, 2), (3, 4, 5)]],
+    ("constructor", "coords"),
+    [
+        (LineString, [(1, 2, 3), (4, 5)]),
+        (LineString, [(1, 2), (3, 4, 5)]),
+        (shapely.Polygon, [(0, 0), (1, 0, 1), (1, 1), (0, 0)]),
+    ],
 )
-def test_inconsistent_dimensions_two_coordinates(coords):
+def test_inconsistent_dimensions_issue_2440(constructor, coords):
     with pytest.raises(InconsistentDimensionsError):
-        LineString(coords)
+        constructor(coords)
 
 
 def test_inconsistent_dimensions_polygon_hole():
