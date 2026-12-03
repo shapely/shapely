@@ -57,7 +57,8 @@ PyObject* GeometryObject_FromGEOS(GEOSGeometry* ptr, GEOSContextHandle_t ctx) {
   }
 }
 
-static void GeometryObject_dealloc(GeometryObject* self) {
+static void GeometryObject_dealloc(PyObject* obj) {
+  GeometryObject* self = (GeometryObject*)obj;
   if (self->weakreflist != NULL) {
     PyObject_ClearWeakRefs((PyObject*)self);
   }
@@ -214,10 +215,10 @@ finish:
   return result;
 }
 
-static PyObject* GeometryObject_repr(GeometryObject* self) {
+static PyObject* GeometryObject_repr(PyObject* self) {
   PyObject *result, *wkt, *truncated;
 
-  wkt = GeometryObject_ToWKT(self);
+  wkt = GeometryObject_ToWKT((GeometryObject*)self);
   // we never want a repr() to fail; that can be very confusing
   if (wkt == NULL) {
     PyErr_Clear();
@@ -235,13 +236,14 @@ static PyObject* GeometryObject_repr(GeometryObject* self) {
   return result;
 }
 
-static PyObject* GeometryObject_str(GeometryObject* self) {
-  return GeometryObject_ToWKT(self);
+static PyObject* GeometryObject_str(PyObject* self) {
+  return GeometryObject_ToWKT((GeometryObject*)self);
 }
 
 /* For lookups in sets / dicts.
  * Python should be told how to generate a hash from the Geometry object. */
-static Py_hash_t GeometryObject_hash(GeometryObject* self) {
+static Py_hash_t GeometryObject_hash(PyObject* obj) {
+  GeometryObject* self = (GeometryObject*)obj;
   PyObject* wkb = NULL;
   Py_hash_t x;
 
@@ -268,13 +270,14 @@ static Py_hash_t GeometryObject_hash(GeometryObject* self) {
   return x;
 }
 
-static PyObject* GeometryObject_richcompare(GeometryObject* self, PyObject* other,
+static PyObject* GeometryObject_richcompare(PyObject* self, PyObject* other,
                                             int op) {
   PyObject* result = NULL;
   GEOS_INIT;
   if (Py_TYPE(self)->tp_richcompare != Py_TYPE(other)->tp_richcompare) {
     result = Py_NotImplemented;
   } else {
+    GeometryObject* self_geom = (GeometryObject*)self;
     GeometryObject* other_geom = (GeometryObject*)other;
     switch (op) {
       case Py_LT:
@@ -285,11 +288,11 @@ static PyObject* GeometryObject_richcompare(GeometryObject* self, PyObject* othe
         break;
       case Py_EQ:
         result =
-            PyGEOSEqualsIdentical(ctx, self->ptr, other_geom->ptr) ? Py_True : Py_False;
+            PyGEOSEqualsIdentical(ctx, self_geom->ptr, other_geom->ptr) ? Py_True : Py_False;
         break;
       case Py_NE:
         result =
-            PyGEOSEqualsIdentical(ctx, self->ptr, other_geom->ptr) ? Py_False : Py_True;
+            PyGEOSEqualsIdentical(ctx, self_geom->ptr, other_geom->ptr) ? Py_False : Py_True;
         break;
       case Py_GT:
         result = Py_NotImplemented;
@@ -403,14 +406,14 @@ PyTypeObject GeometryType = {
     .tp_basicsize = sizeof(GeometryObject),
     .tp_itemsize = 0,
     .tp_flags = Py_TPFLAGS_DEFAULT | Py_TPFLAGS_BASETYPE,
-    .tp_dealloc = (destructor)GeometryObject_dealloc,
+    .tp_dealloc = GeometryObject_dealloc,
     .tp_members = GeometryObject_members,
     .tp_methods = GeometryObject_methods,
-    .tp_repr = (reprfunc)GeometryObject_repr,
-    .tp_hash = (hashfunc)GeometryObject_hash,
-    .tp_richcompare = (richcmpfunc)GeometryObject_richcompare,
+    .tp_repr = GeometryObject_repr,
+    .tp_hash = GeometryObject_hash,
+    .tp_richcompare = GeometryObject_richcompare,
     .tp_weaklistoffset = offsetof(GeometryObject, weakreflist),
-    .tp_str = (reprfunc)GeometryObject_str,
+    .tp_str = GeometryObject_str,
 };
 
 /* Check if type `a` is a subclass of type `b`
