@@ -95,6 +95,8 @@ class LinearRing(LineString):
                     else:
                         return [float(c) for c in o]
 
+                # Defer array conversion so shapely.linearrings can translate
+                # NumPy's error for inconsistent coordinate dimensions.
                 coordinates = [_coords(o) for o in coordinates]
 
         if len(coordinates) == 0:
