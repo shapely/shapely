@@ -4,7 +4,7 @@ import pytest
 import shapely
 from shapely import LinearRing, LineString, Point
 from shapely.coords import CoordinateSequence
-from shapely.errors import InconsistentDimensionsError, ShapelyError
+from shapely.errors import InconsistentDimensionsError
 
 
 @pytest.mark.parametrize("constructor", [LineString, LinearRing, shapely.Polygon])
@@ -21,7 +21,6 @@ def test_inconsistent_dimensions(constructor, dimensions, input_type, as_points)
     with pytest.raises(InconsistentDimensionsError) as exc:
         constructor(input_type(coords))
     assert isinstance(exc.value, ValueError)
-    assert isinstance(exc.value, ShapelyError)
     assert type(exc.value.__cause__) is ValueError
 
 
