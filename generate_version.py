@@ -1,37 +1,68 @@
 #!/usr/bin/env python3
 """Generate git-based version.
 
-Note: This file is located next to meson.build or versioneer will not work.
+init_version/git_version based on NumPy.
 """
 
 import os
-import sys
 from textwrap import dedent
 
-import versioneer
 
-sys.path.insert(0, "")
+def init_version():
+    """Get static version from pyproject.toml."""
+    init = os.path.join(os.path.dirname(__file__), "pyproject.toml")
+    with open(init) as fid:
+        data = fid.readlines()
+
+    version_line = next(line for line in data if line.startswith("version ="))
+
+    version = version_line.strip().split(" = ")[1]
+    version = version.replace('"', "").replace("'", "")
+
+    return version
+
+
+def git_version(version):
+    """Get git-based version information if available."""
+    # Append last commit date and hash to dev version information,
+    # if available
+
+    import os.path
+    import subprocess
+
+    git_hash = None
+    try:
+        p = subprocess.Popen(
+            ["git", "describe"],
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            cwd=os.path.dirname(__file__),
+        )
+    except FileNotFoundError:
+        pass
+    else:
+        out, _ = p.communicate()
+        if p.returncode == 0:
+            if "-" in out.decode("utf-8"):
+                _, n_commits, git_hash = out.decode("utf-8").strip().split("-")
+
+                # Only attach git tag to development versions
+                if "dev" in version:
+                    version += f"+{n_commits}.{git_hash[:7]}"
+
+    return version, git_hash
 
 
 def write_version_info(path) -> None:
     """Write version Python file."""
-    version = None
-    git_version = None
+    version, git_hash = git_version(init_version())
 
-    try:
-        import _version
-
-        version = _version.__version__
-        git_version = _version.__git_version__
-    except ImportError:
-        version = versioneer.get_version()
-        git_version = versioneer.get_versions()["full-revisionid"]
     content = dedent(
         f'''\
         """Module to show version information for the installed package."""
 
         __version__ = "{version}"
-        __git_version__ = "{git_version}"
+        __git_version__ = "{git_hash}"
         '''
     )
     if os.environ.get("MESON_DIST_ROOT"):
@@ -66,12 +97,7 @@ def main() -> None:
         write_version_info(args.outfile)
 
     if args.print:
-        try:
-            import _version
-
-            version = _version.__version__
-        except ImportError:
-            version = versioneer.get_version()
+        version, _ = git_version(init_version())
         print(version)
 
 
