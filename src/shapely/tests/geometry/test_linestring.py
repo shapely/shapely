@@ -1,7 +1,6 @@
 import numpy as np
 import pytest
 
-import shapely
 from shapely import LinearRing, LineString, Point
 from shapely.coords import CoordinateSequence
 from shapely.errors import InconsistentDimensionsError
@@ -191,8 +190,13 @@ def test_numpy_object_array():
     assert ar[0] == geom
 
 
+@pytest.mark.filterwarnings("ignore:Creating an ndarray from ragged nested sequences:")
 def test_from_invalid_dim():
-    with pytest.raises(shapely.GEOSException):
+    # TODO(shapely-2.0) better error message?
+    # pytest.raises(
+    #     ValueError, match="at least 2 coordinate tuples|at least 2 coordinates"
+    # ):
+    with pytest.raises(ValueError):
         LineString([(1, 2)])
 
 
@@ -208,7 +212,7 @@ def test_uniform_unsupported_dimensions(constructor, dimensions):
 def test_from_single_coordinate():
     """Test for issue #486"""
     coords = [[-122.185933073564, 37.3629353839073]]
-    with pytest.raises(shapely.GEOSException):
+    with pytest.raises(ValueError):
         ls = LineString(coords)
         ls.geom_type  # caused segfault before fix
 
