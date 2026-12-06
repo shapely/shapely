@@ -40,6 +40,10 @@ class DimensionError(ShapelyError):
     """An error in the number of coordinate dimensions."""
 
 
+class InconsistentDimensionsError(ValueError):
+    """Raised when coordinates in a geometry have inconsistent dimensions."""
+
+
 class TopologicalError(ShapelyError):
     """A geometry is invalid or topologically incorrect."""
 

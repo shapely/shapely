@@ -2,6 +2,21 @@ Version 2.x
 ===========
 
 
+Unreleased
+----------
+
+Bug fixes
+^^^^^^^^^
+
+- Constructing a ``LineString`` or ``LinearRing`` from coordinates with mixed
+  dimensionality now raises ``shapely.errors.InconsistentDimensionsError``
+  instead of a plain ``ValueError``. This also applies to polygon shells and
+  holes, multipart geometries using these constructors, and ``linestrings``
+  and ``linearrings`` when ``indices`` is not provided. The new exception is
+  a subclass of ``ValueError`` and retains the original NumPy error as its
+  cause (#2440).
+
+
 .. _version-2-2-0:
 
 Version 2.2.0 (2026-10-07)
