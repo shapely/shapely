@@ -1,12 +1,19 @@
 import numpy as np
 import pytest
 
-from shapely import LinearRing, LineString, Point
+from shapely import (
+    LinearRing,
+    LineString,
+    MultiLineString,
+    MultiPolygon,
+    Point,
+    Polygon,
+)
 from shapely.coords import CoordinateSequence
 from shapely.errors import InconsistentDimensionsError
 
 
-@pytest.mark.parametrize("constructor", [LineString, LinearRing, shapely.Polygon])
+@pytest.mark.parametrize("constructor", [LineString, LinearRing, Polygon])
 @pytest.mark.parametrize("dimensions", [(2, 3), (3, 2)])
 @pytest.mark.parametrize(
     "input_type", [list, iter, lambda c: np.array(c, dtype=object)]
@@ -59,7 +66,7 @@ def test_from_inner_generators(constructor, dimensions):
     [
         (LineString, [(1, 2, 3), (4, 5)]),
         (LineString, [(1, 2), (3, 4, 5)]),
-        (shapely.Polygon, [(0, 0), (1, 0, 1), (1, 1), (0, 0)]),
+        (Polygon, [(0, 0), (1, 0, 1), (1, 1), (0, 0)]),
     ],
 )
 def test_inconsistent_dimensions_issue_2440(constructor, coords):
@@ -71,7 +78,7 @@ def test_inconsistent_dimensions_polygon_hole():
     shell = [(0, 0), (4, 0), (4, 4), (0, 0)]
     hole = [(1, 1), (2, 1, 1), (2, 2), (1, 1)]
     with pytest.raises(InconsistentDimensionsError):
-        shapely.Polygon(shell, [hole])
+        Polygon(shell, [hole])
 
 
 @pytest.mark.parametrize("constructor", [LineString, LinearRing])
@@ -88,10 +95,10 @@ def test_invalid_numeric_coordinate_not_dimensions_error(constructor, coords):
     assert type(exc.value) is ValueError
 
 
-@pytest.mark.parametrize("constructor", [shapely.MultiLineString, shapely.MultiPolygon])
+@pytest.mark.parametrize("constructor", [MultiLineString, MultiPolygon])
 def test_inconsistent_dimensions_multipart(constructor):
     coords = [(0, 0), (1, 0, 1), (1, 1), (0, 0)]
-    parts = [coords] if constructor is shapely.MultiLineString else [(coords, [])]
+    parts = [coords] if constructor is MultiLineString else [(coords, [])]
     with pytest.raises(InconsistentDimensionsError):
         constructor(parts)
 
