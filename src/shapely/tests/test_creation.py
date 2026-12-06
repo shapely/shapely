@@ -16,6 +16,8 @@ from shapely import (
     MultiPoint,
     MultiPolygon,
     Polygon,
+    linearrings,
+    linestrings,
 )
 from shapely.errors import InconsistentDimensionsError
 from shapely.testing import assert_geometries_equal
@@ -153,7 +155,7 @@ def test_linestrings_from_coords():
     )
 
 
-@pytest.mark.parametrize("constructor", [shapely.linestrings, shapely.linearrings])
+@pytest.mark.parametrize("constructor", [linestrings, linearrings])
 def test_inconsistent_coordinate_dimensions(constructor):
     with pytest.raises(InconsistentDimensionsError) as exc:
         constructor([(0, 0), (1, 1, 1), (2, 0)])
