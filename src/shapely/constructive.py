@@ -1320,7 +1320,10 @@ def voronoi_polygons(
     ordered : bool or array_like, default False
         If set to True, polygons within the GeometryCollection will be ordered
         according to the order of the input vertices. Note that this may slow
-        down the computation. Requires GEOS >= 3.12.0.
+        down the computation. Requires GEOS >= 3.12.0. Repeated input
+        coordinates are not supported with ``ordered=True`` and may raise a
+        ``GEOSException``; deduplicate or adjust co-located vertices before
+        calling this function.
 
         .. versionadded:: 2.1.0
     **kwargs
