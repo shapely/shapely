@@ -640,7 +640,7 @@ def test_from_ragged_wrong_offsets_values():
             shapely.GeometryType.MULTIPOLYGON, coords, (offsets1, offsets2, offsets3)
         )
 
-    # inner offsets indicating more coordinats that the shape of the coordinates
+    # inner offsets indicating more coordinates that the shape of the coordinates
     coords = np.random.default_rng().random(70).reshape((35, 2))
     offsets1 = np.array([0, 10, 40], dtype=np.uint32)
     offsets2 = np.array([0, 1, 2], dtype=np.uint32)
