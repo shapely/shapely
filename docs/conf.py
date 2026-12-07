@@ -12,6 +12,7 @@ os.environ["SPHINX_DOC_BUILD"] = "1"
 # -- Project information -----------------------------------------------------
 
 project = 'Shapely'
+author = 'Sean Gillies, Casper van der Wel, Joris Van den Bossche, Mike W. Taves, Joshua Arnott, Brendan C. Ward, and others'
 copyright = '2011-2026, Sean Gillies and Shapely contributors'
 
 # The full version, including alpha/beta/rc tags.
