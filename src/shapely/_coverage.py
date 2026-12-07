@@ -223,12 +223,11 @@ def coverage_clean(
     geometry : Geometry or array_like
     gap_width : float, default 0.0
         Gaps smaller than this value are merged with the adjacent polygon with
-        longest shared shared border. Set to 0.0 to (default) for no removal
-        of gaps.
+        longest shared border. Set to 0.0 to (default) for no removal of gaps.
     snapping_distance : float
         Determines the node snapping step when nearby vertices are snapped
         together. Set to -1 by default, which automatically finds a small snapping
-        distance based on the extend of the input. Set to 0.0 to disable snapping.
+        distance based on the extent of the input. Set to 0.0 to disable snapping.
     merge_strategy : {'longest_border', 'max_area', 'min_area', 'min_index'}, default 'longest_border'
         Determines how overlapping areas are handled by choosing which polygons to merge
         them into. CoverageCleanMergeStrategy.longest_border ('longest_border') chooses
