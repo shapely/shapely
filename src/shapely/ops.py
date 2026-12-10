@@ -266,9 +266,12 @@ def nearest_points(g1, g2):
         else:
             raise ValueError("The second input geometry is empty")
 
-    p1 = shapely.lib.get_point_scalar(seq, 0)
-    p2 = shapely.lib.get_point_scalar(seq, 1)
-    return (p1, p2)
+    if isinstance(seq, BaseGeometry):
+        return (
+            shapely.lib.get_point_scalar(seq, 0),
+            shapely.lib.get_point_scalar(seq, 1),
+        )
+    return shapely.get_point(seq, 0), shapely.get_point(seq, 1)
 
 
 def snap(g1, g2, tolerance):
