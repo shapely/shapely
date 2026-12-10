@@ -66,7 +66,7 @@ def _get_arrays_point(arr, include_z, include_m):
 
 def _indices_to_offsets(indices, n):
     # default to int32 offsets if possible (to prefer the non-large arrow list variants)
-    # n_coords is the length of the array the indices are poin
+    # n_coords is the length of the array the indices are point
     if len(indices) > 2147483647:
         dtype = np.int64
     else:

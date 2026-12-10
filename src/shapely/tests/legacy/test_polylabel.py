@@ -76,7 +76,7 @@ class PolylabelTestCase(unittest.TestCase):
     )
     def test_polygon_infinite_loop(self):
         # https://github.com/shapely/shapely/issues/1836
-        # corner case that caused an infinite loop in the old custom implemetation
+        # corner case that caused an infinite loop in the old custom implementation
         polygon = shapely.from_wkt(
             "POLYGON ((536520.0679737709 5438764.374763639, 536520.0679737704 5438764.374763602, 536520.0679737709 5438764.374763642, 536520.0679737709 5438764.374763639))"  # noqa: E501
         )

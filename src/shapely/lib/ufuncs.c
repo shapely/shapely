@@ -1148,7 +1148,7 @@ static void polygons_func(char** args, const npy_intp* dimensions, const npy_int
       continue;
     }
     geom_type = GEOSGeomTypeId_r(ctx, shell);
-    // Pre-emptively check the geometry type (https://trac.osgeo.org/geos/ticket/1111)
+    // Preemptively check the geometry type (https://trac.osgeo.org/geos/ticket/1111)
     if (geom_type == -1) {
       errstate = PGERR_GEOS_EXCEPTION;
       destroy_geom_arr(ctx, geom_arr, i - 1);
@@ -1170,7 +1170,7 @@ static void polygons_func(char** args, const npy_intp* dimensions, const npy_int
       if (hole == NULL) {
         continue;
       }
-      // Pre-emptively check the geometry type (https://trac.osgeo.org/geos/ticket/1111)
+      // Preemptively check the geometry type (https://trac.osgeo.org/geos/ticket/1111)
       geom_type = GEOSGeomTypeId_r(ctx, hole);
       if (geom_type == -1) {
         errstate = PGERR_GEOS_EXCEPTION;
@@ -1203,7 +1203,7 @@ static void polygons_func(char** args, const npy_intp* dimensions, const npy_int
     geom_arr[i] = GEOSGeom_createPolygon_r(ctx, shell_copy, holes, n_holes);
     if (geom_arr[i] == NULL) {
       // We will have a memory leak now (https://trac.osgeo.org/geos/ticket/1111)
-      // but we have covered all known cases that GEOS would error by pre-emptively
+      // but we have covered all known cases that GEOS would error by preemptively
       // checking if all inputs are linearrings.
       errstate = PGERR_GEOS_EXCEPTION;
       destroy_geom_arr(ctx, geom_arr, i - 1);
@@ -1312,7 +1312,7 @@ static void create_collection_func(char** args, const npy_intp* dimensions, cons
     geom_arr[i] = GEOSGeom_createCollection_r(ctx, type, temp_geoms, n_geoms);
     if (geom_arr[i] == NULL) {
       // We may have a memory leak now (https://trac.osgeo.org/geos/ticket/1111)
-      // but we have covered all known cases that GEOS would error by pre-emptively
+      // but we have covered all known cases that GEOS would error by preemptively
       // checking if all inputs are the correct geometry types.
       errstate = PGERR_GEOS_EXCEPTION;
       destroy_geom_arr(ctx, geom_arr, i - 1);
