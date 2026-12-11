@@ -176,7 +176,7 @@ jobs:
 
       - name: Cache GEOS build
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:  # zizmor: ignore[cache-poisoning]  # zizmor does detect the || condition
+        with:  # zizmor: ignore[cache-poisoning]  # zizmor does not detect the || condition
           path: ${{ runner.temp }}/geos-${{ env.GEOS_VERSION }}
           key: ${{ matrix.os }}-${{ matrix.arch }}-${{ env.GEOS_VERSION }}-${{ hashFiles('ci/*') }}
           # disable reading from the cache when releasing to avoid cache poisoning risk
