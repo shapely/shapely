@@ -711,12 +711,22 @@ static void coverage_invalid_edges_func(char** args, const npy_intp* dimensions,
   // allocate a temporary array to store input GEOSGeometry objects
   GEOSGeometry** geoms = malloc(sizeof(void*) * dimensions[1]);
   CHECK_ALLOC(geoms);
+
   // Track the input position of each non-missing geometry, so the result
   // parts can be written back at their original position
   npy_intp* geom_indices = malloc(sizeof(npy_intp) * dimensions[1]);
-  CHECK_ALLOC(geom_indices);
+  if (geom_indices == NULL) {
+    PyErr_SetString(PyExc_MemoryError, "Could not allocate memory");
+    free(geoms);
+    return;
+  }
   GEOSGeometry** out_parts = malloc(sizeof(void*) * dimensions[1]);
-  CHECK_ALLOC(out_parts);
+  if (out_parts == NULL) {
+    PyErr_SetString(PyExc_MemoryError, "Could not allocate memory");
+    free(geoms);
+    free(geom_indices);
+    return;
+  }
 
   GEOS_INIT;
 
@@ -831,12 +841,22 @@ static void coverage_clean_func(char** args, const npy_intp* dimensions, const n
   // allocate a temporary array to store input GEOSGeometry objects
   GEOSGeometry** geoms = malloc(sizeof(void*) * dimensions[1]);
   CHECK_ALLOC(geoms);
+
   // Track the input position of each non-missing geometry, so the cleaned
   // parts can be written back at their original position
   npy_intp* geom_indices = malloc(sizeof(npy_intp) * dimensions[1]);
-  CHECK_ALLOC(geom_indices);
+  if (geom_indices == NULL) {
+    PyErr_SetString(PyExc_MemoryError, "Could not allocate memory");
+    free(geoms);
+    return;
+  }
   GEOSGeometry** out_parts = malloc(sizeof(void*) * dimensions[1]);
-  CHECK_ALLOC(out_parts);
+  if (out_parts == NULL) {
+    PyErr_SetString(PyExc_MemoryError, "Could not allocate memory");
+    free(geoms);
+    free(geom_indices);
+    return;
+  }
 
   GEOS_INIT;
 
