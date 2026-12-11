@@ -183,16 +183,24 @@ def coverage_simplify(geometry, tolerance, *, simplify_boundary=True):
     shape = geometries.shape
     geometries = geometries.ravel()
 
+    # missing geometries cannot be part of the collection, so exclude them
+    # from the coverage and restore them at their original position afterwards
+    missing = lib.is_missing(geometries)
+
     # create_collection acts on the inner axis
     collections = lib.create_collection(
-        geometries, np.intc(GeometryType.GEOMETRYCOLLECTION)
+        geometries[~missing], np.intc(GeometryType.GEOMETRYCOLLECTION)
     )
 
     simplified = lib.coverage_simplify(collections, tolerance, simplify_boundary)
-    parts = get_parts(simplified).reshape(shape)
+    parts = get_parts(simplified)
+    result = np.empty(geometries.shape, dtype=object)
+    result[missing] = None
+    result[~missing] = parts
+    result = result.reshape(shape)
     if scalar:
-        return parts.item()
-    return parts
+        return result.item()
+    return result
 
 
 @requires_geos("3.14.0")
