@@ -189,14 +189,16 @@ def coverage_simplify(geometry, tolerance, *, simplify_boundary=True):
 
     # create_collection acts on the inner axis
     collections = lib.create_collection(
-        geometries[~missing], np.intc(GeometryType.GEOMETRYCOLLECTION)
+        geometries, np.intc(GeometryType.GEOMETRYCOLLECTION)
     )
 
     simplified = lib.coverage_simplify(collections, tolerance, simplify_boundary)
     parts = get_parts(simplified)
-    result = np.empty(geometries.shape, dtype=object)
-    result[missing] = None
-    result[~missing] = parts
+    if missing.any():
+        result = np.full(geometries.shape, None, dtype=object)
+        result[~missing] = parts
+    else:
+        result = parts
     result = result.reshape(shape)
     if scalar:
         return result.item()
