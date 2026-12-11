@@ -16,7 +16,7 @@ Changed:
 Bug fixes:
 
 - Fix treatment of None input geometries in ``coverage_clean``,
-  ``coverage_simplify`` and ``coverage_invalid_edges`` (#2581). 
+  ``coverage_simplify`` and ``coverage_invalid_edges`` (#2581).
 
 
 2.2.0 (2026-10-07)
