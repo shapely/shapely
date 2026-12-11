@@ -9,7 +9,7 @@ build-backend = "mesonpy"
 
 [project]
 name = "shapely"
-dynamic = ["version"]
+version = "2.3.0.dev0"
 authors = [
     {name = "Sean Gillies"},
 ]
