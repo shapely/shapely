@@ -152,7 +152,7 @@ interleaved=False, include_z=True)
         # check the array to yield understandable error messages
         if new_coordinates.ndim != 2:
             if new_coordinates.size == 0:
-                # for empty input or emtpy geometry, ensure proper shape
+                # for empty input or empty geometry, ensure proper shape
                 new_coordinates = np.empty((0, coordinates.shape[1]), dtype=np.float64)
             else:
                 raise ValueError(

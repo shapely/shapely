@@ -193,7 +193,7 @@ jobs:
         if: ${{ startsWith(matrix.os, 'windows') }}
 
       - name: Activate MSVC
-        uses: TheMrMilchmann/setup-msvc-dev@368ef7d1ee4d1171b31d4a7f67f4d954f903f5a9 # v4.1.0
+        uses: TheMrMilchmann/setup-msvc-dev@b01428496a7be6ea8716337c299ffccc9fadc0c8 # v4.1.1
         with:
           arch: ${{ matrix.msvc_arch }}
           # TODO temporarily pin to older MSVC version to avoid crashes, remove once
@@ -267,12 +267,12 @@ jobs:
           path: dist
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
-        with:
-          tag_name: ${{ github.ref_name }}
-          draft: true
-          prerelease: false
-          files: dist/*.tar.gz
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            --draft \
+            dist/shapely-*.tar.gz
 
       - name: Upload Release Assets to PyPI
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3

@@ -6,6 +6,7 @@ from shapely import Geometry, GeometryType, lib
 from shapely._enum import ParamEnum
 from shapely._geometry_helpers import collections_1d, simple_geometries_1d
 from shapely.decorators import deprecate_positional
+from shapely.errors import InconsistentDimensionsError
 from shapely.io import from_wkt
 
 __all__ = [
@@ -222,7 +223,14 @@ def linestrings(
     if isinstance(handle_nan, str):
         handle_nan = HandleNaN.get_value(handle_nan)
     if indices is None:
-        return lib.linestrings(coords, np.intc(handle_nan), out=out, **kwargs)
+        try:
+            return lib.linestrings(coords, np.intc(handle_nan), out=out, **kwargs)
+        except ValueError as err:
+            if "requested array has an inhomogeneous shape" in str(err):
+                raise InconsistentDimensionsError(
+                    "Inconsistent coordinate dimensionality in LineString input"
+                ) from err
+            raise
     else:
         return simple_geometries_1d(
             coords, indices, GeometryType.LINESTRING, handle_nan=handle_nan, out=out
@@ -321,7 +329,14 @@ def linearrings(
     if isinstance(handle_nan, str):
         handle_nan = HandleNaN.get_value(handle_nan)
     if indices is None:
-        return lib.linearrings(coords, np.intc(handle_nan), out=out, **kwargs)
+        try:
+            return lib.linearrings(coords, np.intc(handle_nan), out=out, **kwargs)
+        except ValueError as err:
+            if "requested array has an inhomogeneous shape" in str(err):
+                raise InconsistentDimensionsError(
+                    "Inconsistent coordinate dimensionality in LinearRing input"
+                ) from err
+            raise
     else:
         return simple_geometries_1d(
             coords, indices, GeometryType.LINEARRING, handle_nan=handle_nan, out=out
