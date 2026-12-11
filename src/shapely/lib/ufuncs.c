@@ -2,6 +2,7 @@
 
 #include <Python.h>
 #include <math.h>
+#include <string.h>
 
 #define NO_IMPORT_ARRAY
 #define NO_IMPORT_UFUNC
@@ -711,9 +712,26 @@ static void coverage_invalid_edges_func(char** args, const npy_intp* dimensions,
   GEOSGeometry** geoms = malloc(sizeof(void*) * dimensions[1]);
   CHECK_ALLOC(geoms);
 
+  // Track the input position of each non-missing geometry, so the result
+  // parts can be written back at their original position
+  npy_intp* geom_indices = malloc(sizeof(npy_intp) * dimensions[1]);
+  if (geom_indices == NULL) {
+    PyErr_SetString(PyExc_MemoryError, "Could not allocate memory");
+    free(geoms);
+    return;
+  }
+  GEOSGeometry** out_parts = malloc(sizeof(void*) * dimensions[1]);
+  if (out_parts == NULL) {
+    PyErr_SetString(PyExc_MemoryError, "Could not allocate memory");
+    free(geoms);
+    free(geom_indices);
+    return;
+  }
+
   GEOS_INIT;
 
   npy_intp ocs1 = steps[4];
+  npy_intp j;
   BINARY_SINGLE_COREDIM_LOOP_OUTER {
     Py_BEGIN_ALLOW_THREADS;
     CHECK_SIGNALS(i);
@@ -734,6 +752,7 @@ static void coverage_invalid_edges_func(char** args, const npy_intp* dimensions,
       }
       // we do not clone the geometries, so have to release the collection later
       geoms[n_geoms] = geom;
+      geom_indices[n_geoms] = i_c1;
       n_geoms++;
     }
     collection =
@@ -753,7 +772,13 @@ static void coverage_invalid_edges_func(char** args, const npy_intp* dimensions,
 
     Py_END_ALLOW_THREADS;
     result_collection_parts = GEOSGeom_releaseCollection_r(ctx, result_collection, &n_parts_result);
-    geom_arr_to_npy(result_collection_parts, op1, ocs1, n_parts_result);
+    // Init out_parts to NULL, then write each processed part to the position
+    // of its input geometry. The parts that stay NULL are returned as None.
+    memset(out_parts, 0, sizeof(void*) * n_c1);
+    for (j = 0; j < n_parts_result; j++) {
+      out_parts[geom_indices[j]] = result_collection_parts[j];
+    }
+    geom_arr_to_npy(out_parts, op1, ocs1, n_c1);
     GEOSFree_r(ctx, result_collection_parts);
     GEOSGeom_destroy_r(ctx, result_collection);
     result_collection = NULL;
@@ -777,6 +802,12 @@ finish:
   }
   if (geoms != NULL) {
     free(geoms);
+  }
+  if (geom_indices != NULL) {
+    free(geom_indices);
+  }
+  if (out_parts != NULL) {
+    free(out_parts);
   }
   GEOS_FINISH;
 }
@@ -811,6 +842,22 @@ static void coverage_clean_func(char** args, const npy_intp* dimensions, const n
   GEOSGeometry** geoms = malloc(sizeof(void*) * dimensions[1]);
   CHECK_ALLOC(geoms);
 
+  // Track the input position of each non-missing geometry, so the cleaned
+  // parts can be written back at their original position
+  npy_intp* geom_indices = malloc(sizeof(npy_intp) * dimensions[1]);
+  if (geom_indices == NULL) {
+    PyErr_SetString(PyExc_MemoryError, "Could not allocate memory");
+    free(geoms);
+    return;
+  }
+  GEOSGeometry** out_parts = malloc(sizeof(void*) * dimensions[1]);
+  if (out_parts == NULL) {
+    PyErr_SetString(PyExc_MemoryError, "Could not allocate memory");
+    free(geoms);
+    free(geom_indices);
+    return;
+  }
+
   GEOS_INIT;
 
   GEOSCoverageCleanParams* params = GEOSCoverageCleanParams_create_r(ctx);
@@ -832,7 +879,7 @@ static void coverage_clean_func(char** args, const npy_intp* dimensions, const n
   char *ip1 = args[0], *op1 = args[4], *cp1;
   npy_intp is1 = steps[0], os1 = steps[4], cs1 = steps[5];
   npy_intp n = dimensions[0], n_c1 = dimensions[1];
-  npy_intp i, i_c1;
+  npy_intp i, i_c1, j;
 
   npy_intp ocs1 = steps[6];
   for (i = 0; i < n; i++, ip1 += is1, op1 += os1) {
@@ -865,6 +912,7 @@ static void coverage_clean_func(char** args, const npy_intp* dimensions, const n
       }
       // we do not clone the geometries, so have to release the collection later
       geoms[n_geoms] = geom;
+      geom_indices[n_geoms] = i_c1;
       n_geoms++;
     }
     collection =
@@ -885,7 +933,13 @@ static void coverage_clean_func(char** args, const npy_intp* dimensions, const n
 
     Py_END_ALLOW_THREADS;
     result_collection_parts = GEOSGeom_releaseCollection_r(ctx, result_collection, &n_parts_result);
-    geom_arr_to_npy(result_collection_parts, op1, ocs1, n_parts_result);
+    // Init out_parts to NULL, then write each processed part to the position
+    // of its input geometry. The parts that stay NULL are returned as None.
+    memset(out_parts, 0, sizeof(void*) * n_c1);
+    for (j = 0; j < n_parts_result; j++) {
+      out_parts[geom_indices[j]] = result_collection_parts[j];
+    }
+    geom_arr_to_npy(out_parts, op1, ocs1, n_c1);
     GEOSFree_r(ctx, result_collection_parts);
     GEOSGeom_destroy_r(ctx, result_collection);
     result_collection = NULL;
@@ -908,6 +962,12 @@ finish:
   }
   if (geoms != NULL) {
     free(geoms);
+  }
+  if (geom_indices != NULL) {
+    free(geom_indices);
+  }
+  if (out_parts != NULL) {
+    free(out_parts);
   }
   GEOS_FINISH;
 }
