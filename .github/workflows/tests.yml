@@ -38,16 +38,17 @@ jobs:
           - python: "3.15"
             geos: 3.15.0
             numpy: 2.5.3
-          # free threaded Python (no numpy version to indicate installing nightly cython and numpy)
+          # free threaded Python
           - os: ubuntu-22.04  # keep distinct from ubuntu-latest
             python: "3.14t"
             geos: 3.13.1
+            numpy: 2.5.3
           # apple x86_64 (Intel)
           - os: macos-15-intel
             python: "3.14"
             geos: 3.14.1
             numpy: 2.3.5
-          # dev
+          # dev (no numpy version to indicate installing nightly cython and numpy)
           - python: "3.14"
             geos: main
             extra_pytest_args: "-W error"  # error on warnings
