@@ -176,11 +176,12 @@ jobs:
 
       - name: Cache GEOS build
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
+        with:  # zizmor: ignore[cache-poisoning]  # zizmor does detect the || condition
           path: ${{ runner.temp }}/geos-${{ env.GEOS_VERSION }}
           key: ${{ matrix.os }}-${{ matrix.arch }}-${{ env.GEOS_VERSION }}-${{ hashFiles('ci/*') }}
           # disable reading from the cache when releasing to avoid cache poisoning risk
-          lookup-only: ${{ startsWith(github.ref, 'refs/tags/') }}
+          # (and in case of workflow_dispatch to be able to test it before the release)
+          lookup-only: ${{ startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch' }}
 
       - name: Add GEOS LICENSE
         run: cp ci/wheelbuilder/LICENSE_GEOS .
