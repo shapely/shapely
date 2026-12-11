@@ -31,9 +31,10 @@ def git_version(version):
     import subprocess
 
     git_hash = None
+    dirty = False
     try:
         p = subprocess.Popen(
-            ["git", "describe"],
+            ["git", "describe", "--tags", "--dirty", "--always", "--long"],
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             cwd=os.path.dirname(__file__),
@@ -44,11 +45,18 @@ def git_version(version):
         out, _ = p.communicate()
         if p.returncode == 0:
             if "-" in out.decode("utf-8"):
-                _, n_commits, git_hash = out.decode("utf-8").strip().split("-")
+                description = out.decode("utf-8").strip()
+                if description.endswith("-dirty"):
+                    description = description[: -len("-dirty")]
+                    dirty = True
+                try:
+                    _, n_commits, git_hash = description.split("-")
+                except ValueError:
+                    pass
 
-                # Only attach git tag to development versions
-                if "dev" in version:
-                    version += f"+{n_commits}.{git_hash[:7]}"
+    # Only attach git tag to development versions
+    if "dev" in version and git_hash is not None:
+        version += f"+{n_commits}.{git_hash[:7]}{'.dirty' if dirty else ''}"
 
     return version, git_hash
 
