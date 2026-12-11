@@ -70,7 +70,7 @@ def coverage_is_valid(geometry, gap_width=0.0, **kwargs):
 
     See Also
     --------
-    coverage_invalid_edges, coverage_simplify
+    coverage_invalid_edges, coverage_clean, coverage_simplify
 
     """
     geometries = np.asarray(geometry)
@@ -115,7 +115,7 @@ def coverage_invalid_edges(geometry, gap_width=0.0, **kwargs):
 
     See Also
     --------
-    coverage_is_valid, coverage_simplify
+    coverage_is_valid, coverage_simplify, coverage_clean
 
     """
     geometries = np.asarray(geometry)
@@ -165,7 +165,7 @@ def coverage_simplify(geometry, tolerance, *, simplify_boundary=True):
 
     See Also
     --------
-    coverage_is_valid, coverage_invalid_edges
+    coverage_is_valid, coverage_invalid_edges, coverage_clean
 
     Examples
     --------
