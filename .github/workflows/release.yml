@@ -112,7 +112,7 @@ jobs:
             GEOS_VERSION=${{ env.GEOS_VERSION }}
           push: false
           load: true
-          cache-from: ${{ !( startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch') && 'type=gha,scope=${{ matrix.baseimage }}' || '' }}
+          cache-from: ${{ !( startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch') && format('type=gha,scope={0}', matrix.baseimage) || '' }}
           cache-to: type=gha,mode=max,scope=${{ matrix.baseimage }}
         env:
           BUILDKIT_PROGRESS: plain
