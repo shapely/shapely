@@ -55,7 +55,7 @@ def test_coverage_is_valid_polygonal():
     assert shapely.coverage_is_valid([poly1, poly2])
     assert shapely.is_empty(shapely.coverage_invalid_edges([poly1, poly2])).all()
 
-    # shared egde but without identical vertices
+    # shared edge but without identical vertices
     poly2b = Polygon([(0, 0), (0.5, 0.5), (1, 1), (0, 1), (0, 0)])
     assert not shapely.coverage_is_valid([poly1, poly2b])
     result = shapely.coverage_invalid_edges([poly1, poly2b])
