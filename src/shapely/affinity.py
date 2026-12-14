@@ -5,6 +5,7 @@ from math import cos, pi, sin, tan
 import numpy as np
 
 import shapely
+from shapely.decorators import deprecate_positional
 
 __all__ = ["affine_transform", "rotate", "scale", "skew", "translate"]
 
@@ -123,6 +124,16 @@ def interpret_origin(geom, origin, ndim):
             return origin
 
 
+# Note: future plan is to change this signature over a few releases:
+# shapely 2.2:
+#   rotate(geom, angle, origin="center", use_radians=False)
+# shapely 2.3: shows deprecation warning about positional 'origin'
+# shapely 2.4: change category of warning to FutureWarning
+# shapely 2.5: enforce keyword-only arguments after 'polygon'
+#   rotate(geom, angle, *, origin="center", use_radians=False)
+
+
+@deprecate_positional(["origin", "use_radians"], category=DeprecationWarning)
 def rotate(geom, angle, origin="center", use_radians=False):
     r"""Return a rotated geometry on a 2D plane.
 
@@ -166,6 +177,16 @@ def rotate(geom, angle, origin="center", use_radians=False):
     return affine_transform(geom, matrix)
 
 
+# Note: future plan is to change this signature over a few releases:
+# shapely 2.2:
+#   scale(geom, xfact=1.0, yfact=1.0, zfact=1.0, origin="center")
+# shapely 2.3: shows deprecation warning about positional 'origin'
+# shapely 2.4: change category of warning to FutureWarning
+# shapely 2.5: enforce keyword-only arguments after 'polygon'
+#   scale(geom, xfact=1.0, yfact=1.0, zfact=1.0, *, origin="center")
+
+
+@deprecate_positional(["origin"], category=DeprecationWarning)
 def scale(geom, xfact=1.0, yfact=1.0, zfact=1.0, origin="center"):
     r"""Return a scaled geometry, scaled by factors along each dimension.
 
@@ -201,6 +222,16 @@ def scale(geom, xfact=1.0, yfact=1.0, zfact=1.0, origin="center"):
     return affine_transform(geom, matrix)
 
 
+# Note: future plan is to change this signature over a few releases:
+# shapely 2.2:
+#   skew(geom, xs=0.0, ys=0.0, origin="center", use_radians=False)
+# shapely 2.3: shows deprecation warning about positional 'origin'
+# shapely 2.4: change category of warning to FutureWarning
+# shapely 2.5: enforce keyword-only arguments after 'polygon'
+#   skew(geom, xs=0.0, ys=0.0, *, origin="center", use_radians=False)
+
+
+@deprecate_positional(["origin", "use_radians"], category=DeprecationWarning)
 def skew(geom, xs=0.0, ys=0.0, origin="center", use_radians=False):
     r"""Return a skewed geometry, sheared by angles along x and y dimensions.
 

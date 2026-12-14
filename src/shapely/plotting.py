@@ -64,7 +64,6 @@ def patch_from_polygon(polygon, **kwargs):
 # shapely 2.2:
 #   plot_polygon(polygon, ax=None, ...)
 # shapely 2.3: shows deprecation warning about positional 'ax'
-#   plot_polygon(polygon, ax=None, ...)
 # shapely 2.4: change category of warning to FutureWarning
 # shapely 2.5: enforce keyword-only arguments after 'polygon'
 #   plot_polygon(polygon, *, ax=None, ...)
@@ -158,7 +157,6 @@ def plot_polygon(
 # shapely 2.2:
 #   plot_line(line, ax=None, ...)
 # shapely 2.3: shows deprecation warning about positional 'ax'
-#   plot_line(line,, ax=None, ...)
 # shapely 2.4: change category of warning to FutureWarning
 # shapely 2.5: enforce keyword-only arguments after 'line'
 #   plot_line(line,, *, ax=None, ...)
@@ -233,7 +231,6 @@ def plot_line(line, ax=None, add_points=True, color=None, linewidth=2, **kwargs)
 # shapely 2.2:
 #   plot_points(geom, ax=None, ...)
 # shapely 2.3: shows deprecation warning about positional 'ax'
-#   plot_points(geom, ax=None, ...)
 # shapely 2.5: enforce keyword-only arguments after 'geom'
 #   plot_points(geom, *, ax=None, ...)
 @deprecate_positional(["ax", "color", "marker"], category=DeprecationWarning)
