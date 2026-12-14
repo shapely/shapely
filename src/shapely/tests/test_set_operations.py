@@ -410,11 +410,9 @@ def test_uary_union_alias():
     assert shapely.equals(actual, expected)
 
 
-def test_difference_positional_error():
-    # This worked with prior versions, but now raise a TypeError
-    with pytest.raises(
-        TypeError,
-        match=r"difference\(\) takes 2 positional arguments but 3 were given",
+def test_difference_deprecate_positional():
+    with pytest.deprecated_call(
+        match="positional argument `grid_size` for `difference` is deprecated"
     ):
         shapely.difference(point, point, None)
 
@@ -448,70 +446,56 @@ def test_difference_dim_empty_result(geom):
     assert result.is_empty
 
 
-def test_intersection_positional_error():
-    # This worked with prior versions, but now raise a TypeError
-    with pytest.raises(
-        TypeError,
-        match=r"intersection\(\) takes 2 positional arguments but 3 were given",
+def test_intersection_deprecate_positional():
+    with pytest.deprecated_call(
+        match="positional argument `grid_size` for `intersection` is deprecated"
     ):
         shapely.intersection(point, point, None)
 
 
-def test_intersection_all_positional_error():
-    # This worked with prior versions, but now raise a TypeError
-    with pytest.raises(
-        TypeError,
-        match=r"intersection_all\(\) takes 1 positional argument but 2 were given",
+def test_intersection_all_deprecate_positional():
+    with pytest.deprecated_call(
+        match="positional argument `axis` for `intersection_all` is deprecated"
     ):
         shapely.intersection_all([point, point], None)
 
 
-def test_symmetric_difference_positional_error():
-    # This worked with prior versions, but now raise a TypeError
-    with pytest.raises(
-        TypeError,
-        match=r"symmetric_difference\(\) takes 2 positional arguments but 3 were given",
+def test_symmetric_difference_deprecate_positional():
+    with pytest.deprecated_call(
+        match="positional argument `grid_size` for `symmetric_difference` is deprecated"
     ):
         shapely.symmetric_difference(point, point, None)
 
 
-def test_symmetric_difference_all_positional_error():
-    # This worked with prior versions, but now raise a TypeError
-    with pytest.raises(
-        TypeError,
-        match=(
-            r"symmetric_difference_all\(\) takes 1 positional argument "
-            "but 2 were given"
-        ),
+def test_symmetric_difference_all_deprecate_positional():
+    with pytest.deprecated_call(
+        match="positional argument `axis` for `symmetric_difference_all` is deprecated"
     ):
         shapely.symmetric_difference_all([point, point], None)
 
 
-def test_union_positional_error():
-    # This worked with prior versions, but now raise a TypeError
-    with pytest.raises(
-        TypeError,
-        match=r"union\(\) takes 2 positional arguments but 3 were given",
+def test_union_deprecate_positional():
+    with pytest.deprecated_call(
+        match="positional argument `grid_size` for `union` is deprecated"
     ):
         shapely.union(point, point, None)
 
 
-def test_union_all_positional_error():
-    # These worked with prior versions, but now raise a TypeError
-    with pytest.raises(
-        TypeError,
-        match=r"union_all\(\) takes 1 positional argument but 2 were given",
+def test_union_all_deprecate_positional():
+    with pytest.deprecated_call(
+        match="positional argument `grid_size` for `union_all` is deprecated"
     ):
         shapely.union_all([point, point], None)
-    with pytest.raises(TypeError, match="but 3 were given"):
+    with pytest.deprecated_call(
+        match="positional arguments `grid_size` and `axis` for `union_all` "
+        "are deprecated"
+    ):
         shapely.union_all([point, point], None, None)
 
 
-def test_coverage_union_all_positional_error():
-    # This worked with prior versions, but now raise a TypeError
+def test_coverage_union_all_deprecate_positional():
     data = [shapely.box(0, 0, 1, 1), shapely.box(1, 0, 2, 1)]
-    with pytest.raises(
-        TypeError,
-        match=r"coverage_union_all\(\) takes 1 positional argument but 2 were given",
+    with pytest.deprecated_call(
+        match="positional argument `axis` for `coverage_union_all` is deprecated"
     ):
         shapely.coverage_union_all(data, None)

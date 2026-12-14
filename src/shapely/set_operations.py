@@ -5,7 +5,10 @@ import warnings
 import numpy as np
 
 from shapely import Geometry, GeometryType, lib
-from shapely.decorators import requires_geos
+from shapely.decorators import (
+    deprecate_positional,
+    requires_geos,
+)
 
 __all__ = [
     "coverage_union",
@@ -23,7 +26,17 @@ __all__ = [
 ]
 
 
-def difference(a, b, *, grid_size=None, **kwargs):
+# Note: future plan is to change this signature over a few releases:
+# shapely 2.0:
+#   difference(a, b, grid_size=None, **kwargs)
+# shapely 2.1: shows deprecation warning about positional 'grid_size' arg
+# shapely 2.3: change category of warning to FutureWarning
+# shapely 2.4: enforce keyword-only arguments after 'b'
+#   difference(a, b, *, grid_size=None, **kwargs)
+
+
+@deprecate_positional(["grid_size"], category=FutureWarning)
+def difference(a, b, grid_size=None, **kwargs):
     """Return the part of geometry A that does not intersect with geometry B.
 
     If grid_size is nonzero, input coordinates will be snapped to a precision
@@ -43,6 +56,14 @@ def difference(a, b, *, grid_size=None, **kwargs):
         Precision grid size; will use the highest precision of the inputs by default.
     **kwargs
         See :ref:`NumPy ufunc docs <ufuncs.kwargs>` for other keyword arguments.
+
+    Notes
+    -----
+
+    .. deprecated:: 2.1.0
+        A deprecation warning is shown if ``grid_size`` is specified as a
+        positional argument. This will need to be specified as a keyword
+        argument in a future release.
 
     See Also
     --------
@@ -77,7 +98,17 @@ def difference(a, b, *, grid_size=None, **kwargs):
     return lib.difference(a, b, **kwargs)
 
 
-def intersection(a, b, *, grid_size=None, **kwargs):
+# Note: future plan is to change this signature over a few releases:
+# shapely 2.0:
+#   intersection(a, b, grid_size=None, **kwargs)
+# shapely 2.1: shows deprecation warning about positional 'grid_size' arg
+# shapely 2.3: change category of warning to FutureWarning
+# shapely 2.4: enforce keyword-only arguments after 'b'
+#   intersection(a, b, *, grid_size=None, **kwargs)
+
+
+@deprecate_positional(["grid_size"], category=FutureWarning)
+def intersection(a, b, grid_size=None, **kwargs):
     """Return the geometry that is shared between input geometries.
 
     If grid_size is nonzero, input coordinates will be snapped to a precision
@@ -95,6 +126,14 @@ def intersection(a, b, *, grid_size=None, **kwargs):
         Precision grid size; will use the highest precision of the inputs by default.
     **kwargs
         See :ref:`NumPy ufunc docs <ufuncs.kwargs>` for other keyword arguments.
+
+    Notes
+    -----
+
+    .. deprecated:: 2.1.0
+        A deprecation warning is shown if ``grid_size`` is specified as a
+        positional argument. This will need to be specified as a keyword
+        argument in a future release.
 
     See Also
     --------
@@ -126,7 +165,17 @@ def intersection(a, b, *, grid_size=None, **kwargs):
     return lib.intersection(a, b, **kwargs)
 
 
-def intersection_all(geometries, *, axis=None, **kwargs):
+# Note: future plan is to change this signature over a few releases:
+# shapely 2.0:
+#   intersection_all(geometries, axis=None, **kwargs)
+# shapely 2.1: shows deprecation warning about positional 'axis' arg
+# shapely 2.3: change category of warning to FutureWarning
+# shapely 2.4: enforce keyword-only arguments after 'geometries'
+#   intersection_all(geometries, *, axis=None, **kwargs)
+
+
+@deprecate_positional(["axis"], category=FutureWarning)
+def intersection_all(geometries, axis=None, **kwargs):
     """Return the intersection of multiple geometries.
 
     This function ignores None values when other Geometry elements are present.
@@ -180,7 +229,17 @@ def intersection_all(geometries, *, axis=None, **kwargs):
     return lib.intersection_all(geometries, **kwargs)
 
 
-def symmetric_difference(a, b, *, grid_size=None, **kwargs):
+# Note: future plan is to change this signature over a few releases:
+# shapely 2.0:
+#   symmetric_difference(a, b, grid_size=None, **kwargs)
+# shapely 2.1: shows deprecation warning about positional 'grid_size' arg
+# shapely 2.3: change category of warning to FutureWarning
+# shapely 2.4: enforce keyword-only arguments after 'b'
+#   symmetric_difference(a, b, *, grid_size=None, **kwargs)
+
+
+@deprecate_positional(["grid_size"], category=FutureWarning)
+def symmetric_difference(a, b, grid_size=None, **kwargs):
     """Return the geometry with the portions of input geometries that do not intersect.
 
     If grid_size is nonzero, input coordinates will be snapped to a precision
@@ -198,6 +257,14 @@ def symmetric_difference(a, b, *, grid_size=None, **kwargs):
         Precision grid size; will use the highest precision of the inputs by default.
     **kwargs
         See :ref:`NumPy ufunc docs <ufuncs.kwargs>` for other keyword arguments.
+
+    Notes
+    -----
+
+    .. deprecated:: 2.1.0
+        A deprecation warning is shown if ``grid_size`` is specified as a
+        positional argument. This will need to be specified as a keyword
+        argument in a future release.
 
     See Also
     --------
@@ -229,7 +296,17 @@ def symmetric_difference(a, b, *, grid_size=None, **kwargs):
     return lib.symmetric_difference(a, b, **kwargs)
 
 
-def symmetric_difference_all(geometries, *, axis=None, **kwargs):
+# Note: future plan is to change this signature over a few releases:
+# shapely 2.0:
+#   symmetric_difference_all(geometries, axis=None, **kwargs)
+# shapely 2.1: shows deprecation warning about positional 'axis' arg
+# shapely 2.3: change category of warning to FutureWarning
+# shapely 2.4: enforce keyword-only arguments after 'geometries'
+#   symmetric_difference_all(geometries, *, axis=None, **kwargs)
+
+
+@deprecate_positional(["axis"], category=FutureWarning)
+def symmetric_difference_all(geometries, axis=None, **kwargs):
     """Return the symmetric difference of multiple geometries.
 
     This function ignores None values when other Geometry elements are present.
@@ -253,6 +330,14 @@ def symmetric_difference_all(geometries, *, axis=None, **kwargs):
         first axis.
     **kwargs
         See :ref:`NumPy ufunc docs <ufuncs.kwargs>` for other keyword arguments.
+
+    Notes
+    -----
+
+    .. deprecated:: 2.1.0
+        A deprecation warning is shown if ``axis`` is specified as a
+        positional argument. This will need to be specified as a keyword
+        argument in a future release.
 
     See Also
     --------
@@ -290,7 +375,17 @@ def symmetric_difference_all(geometries, *, axis=None, **kwargs):
     return lib.symmetric_difference_all(geometries, **kwargs)
 
 
-def union(a, b, *, grid_size=None, **kwargs):
+# Note: future plan is to change this signature over a few releases:
+# shapely 2.0:
+#   union(a, b, grid_size=None, **kwargs)
+# shapely 2.1: shows deprecation warning about positional 'grid_size' arg
+# shapely 2.3: change category of warning to FutureWarning
+# shapely 2.4: enforce keyword-only arguments after 'b'
+#   union(a, b, *, grid_size=None, **kwargs)
+
+
+@deprecate_positional(["grid_size"], category=FutureWarning)
+def union(a, b, grid_size=None, **kwargs):
     """Merge geometries into one.
 
     If grid_size is nonzero, input coordinates will be snapped to a precision
@@ -308,6 +403,14 @@ def union(a, b, *, grid_size=None, **kwargs):
         Precision grid size; will use the highest precision of the inputs by default.
     **kwargs
         See :ref:`NumPy ufunc docs <ufuncs.kwargs>` for other keyword arguments.
+
+    Notes
+    -----
+
+    .. deprecated:: 2.1.0
+        A deprecation warning is shown if ``grid_size`` is specified as a
+        positional argument. This will need to be specified as a keyword
+        argument in a future release.
 
     See Also
     --------
@@ -341,7 +444,17 @@ def union(a, b, *, grid_size=None, **kwargs):
     return lib.union(a, b, **kwargs)
 
 
-def union_all(geometries, *, grid_size=None, axis=None, **kwargs):
+# Note: future plan is to change this signature over a few releases:
+# shapely 2.0:
+#   union_all(geometries, grid_size=None, axis=None, **kwargs)
+# shapely 2.1: shows deprecation warning about positional 'grid_size' arg
+# shapely 2.3: change category of warning to FutureWarning
+# shapely 2.4: enforce keyword-only arguments after 'geometries'
+#   union_all(geometries, *, grid_size=None, axis=None, **kwargs)
+
+
+@deprecate_positional(["grid_size", "axis"], category=FutureWarning)
+def union_all(geometries, grid_size=None, axis=None, **kwargs):
     """Return the union of multiple geometries.
 
     This function ignores None values when other Geometry elements are present.
@@ -370,6 +483,14 @@ def union_all(geometries, *, grid_size=None, axis=None, **kwargs):
         first axis.
     **kwargs
         See :ref:`NumPy ufunc docs <ufuncs.kwargs>` for other keyword arguments.
+
+    Notes
+    -----
+
+    .. deprecated:: 2.1.0
+        A deprecation warning is shown if ``grid_size`` or ``axis`` are
+        specified as positional arguments. In a future release, these will
+        need to be specified as keyword arguments.
 
     See Also
     --------
@@ -465,7 +586,17 @@ def coverage_union(a, b, **kwargs):
     return coverage_union_all([a, b], **kwargs)
 
 
-def coverage_union_all(geometries, *, axis=None, **kwargs):
+# Note: future plan is to change this signature over a few releases:
+# shapely 2.0:
+#   coverage_union_all(geometries, axis=None, **kwargs)
+# shapely 2.1: shows deprecation warning about positional 'axis' arg
+# shapely 2.3: change category of warning to FutureWarning
+# shapely 2.4: enforce keyword-only arguments after 'geometries'
+#   coverage_union_all(geometries, *, axis=None, **kwargs)
+
+
+@deprecate_positional(["axis"], category=FutureWarning)
+def coverage_union_all(geometries, axis=None, **kwargs):
     """Return the union of multiple polygons of a geometry collection.
 
     This is an optimized version of union which assumes the polygons
@@ -486,6 +617,14 @@ def coverage_union_all(geometries, *, axis=None, **kwargs):
         first axis.
     **kwargs
         See :ref:`NumPy ufunc docs <ufuncs.kwargs>` for other keyword arguments.
+
+    Notes
+    -----
+
+    .. deprecated:: 2.1.0
+        A deprecation warning is shown if ``axis`` is specified as a
+        positional argument. This will need to be specified as a keyword
+        argument in a future release.
 
     See Also
     --------

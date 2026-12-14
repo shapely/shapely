@@ -92,14 +92,10 @@ def test_line_interpolate_point_nan():
     assert shapely.line_interpolate_point(line_string, np.nan) is None
 
 
-def test_line_interpolate_point_positional_error():
-    # This worked with prior versions, but now raise a TypeError
-    with pytest.raises(
-        TypeError,
-        match=(
-            r"line_interpolate_point\(\) takes 2 positional arguments "
-            "but 3 were given"
-        ),
+def test_line_interpolate_point_deprecate_positional():
+    with pytest.deprecated_call(
+        match="positional argument `normalized` for `line_interpolate_point` "
+        "is deprecated"
     ):
         shapely.line_interpolate_point(line_string, 0, False)
 
@@ -156,11 +152,9 @@ def test_line_locate_point_invalid_geometry(args, exception, normalized):
         shapely.line_locate_point(*args, normalized=normalized)
 
 
-def test_line_locate_point_positional_error():
-    # These worked with prior versions, but now raise a TypeError
-    with pytest.raises(
-        TypeError,
-        match=r"line_locate_point\(\) takes 2 positional arguments but 3 were given",
+def test_line_locate_point_deprecate_positional():
+    with pytest.deprecated_call(
+        match="positional argument `normalized` for `line_locate_point` is deprecated"
     ):
         shapely.line_locate_point(line_string, point, False)
 

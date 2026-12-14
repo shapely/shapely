@@ -5,6 +5,7 @@ import numpy as np
 from shapely import Geometry, GeometryType, lib
 from shapely._enum import ParamEnum
 from shapely._geometry_helpers import collections_1d, simple_geometries_1d
+from shapely.decorators import deprecate_positional
 from shapely.io import from_wkt
 
 __all__ = [
@@ -39,12 +40,23 @@ def _xyz_to_coords(x, y, z):
     return np.stack(coords, axis=-1)
 
 
+# Note: future plan is to change this signature over a few releases:
+# shapely 2.0:
+#   points(coords, y=None, z=None, indices=None, out=None, **kwargs)
+# shapely 2.1: shows deprecation warning about positional 'indices' arg
+#   points(coords, y=None, z=None, indices=None, *, handle_nan=HandleNaN.allow, out=None, **kwargs)  # noqa: E501
+# shapely 2.3: change category of warning to FutureWarning
+# shapely 2.4: enforce keyword-only arguments after 'z'
+#   points(coords, y=None, z=None, *, indices=None, handle_nan=HandleNaN.allow, out=None, **kwargs)  # noqa: E501
+
+
+@deprecate_positional(["indices"], category=FutureWarning)
 def points(
     coords,
     y=None,
     z=None,
-    *,
     indices=None,
+    *,
     handle_nan=HandleNaN.allow,
     out=None,
     **kwargs,
@@ -120,12 +132,23 @@ def points(
         )
 
 
+# Note: future plan is to change this signature over a few releases:
+# shapely 2.0:
+#   linestrings(coords, y=None, z=None, indices=None, out=None, **kwargs)
+# shapely 2.1: shows deprecation warning about positional 'indices' arg
+#   linestrings(coords, y=None, z=None, indices=None, *, handle_nan=HandleNaN.allow, out=None, **kwargs)  # noqa: E501
+# shapely 2.3: change category of warning to FutureWarning
+# shapely 2.4: enforce keyword-only arguments after 'z'
+#   linestrings(coords, y=None, z=None, *, indices=None, handle_nan=HandleNaN.allow, out=None, **kwargs)  # noqa: E501
+
+
+@deprecate_positional(["indices"], category=FutureWarning)
 def linestrings(
     coords,
     y=None,
     z=None,
-    *,
     indices=None,
+    *,
     handle_nan=HandleNaN.allow,
     out=None,
     **kwargs,
@@ -208,12 +231,23 @@ def linestrings(
         )
 
 
+# Note: future plan is to change this signature over a few releases:
+# shapely 2.0:
+#   linearrings(coords, y=None, z=None, indices=None, out=None, **kwargs)
+# shapely 2.1: shows deprecation warning about positional 'indices' arg
+#   linearrings(coords, y=None, z=None, indices=None, *, handle_nan=HandleNaN.allow, out=None, **kwargs)  # noqa: E501
+# shapely 2.3: change category of warning to FutureWarning
+# shapely 2.4: enforce keyword-only arguments after 'z'
+#   linearrings(coords, y=None, z=None, *, indices=None, handle_nan=HandleNaN.allow, out=None, **kwargs)  # noqa: E501
+
+
+@deprecate_positional(["indices"], category=FutureWarning)
 def linearrings(
     coords,
     y=None,
     z=None,
-    *,
     indices=None,
+    *,
     handle_nan=HandleNaN.allow,
     out=None,
     **kwargs,
@@ -297,7 +331,18 @@ def linearrings(
         )
 
 
-def polygons(geometries, holes=None, *, indices=None, out=None, **kwargs):
+# Note: future plan is to change this signature over a few releases:
+# shapely 2.0:
+#   polygons(geometries, holes=None, indices=None, out=None, **kwargs)
+# shapely 2.1: shows deprecation warning about positional 'indices' arg
+#   polygons(geometries, holes=None, indices=None, *, out=None, **kwargs)
+# shapely 2.3: change category of warning to FutureWarning
+# shapely 2.4: enforce keyword-only arguments after 'holes'
+#   polygons(geometries, holes=None, *, indices=None, out=None, **kwargs)
+
+
+@deprecate_positional(["indices"], category=FutureWarning)
+def polygons(geometries, holes=None, indices=None, *, out=None, **kwargs):
     """Create an array of Polygons.
 
     Parameters
@@ -324,6 +369,14 @@ def polygons(geometries, holes=None, *, indices=None, out=None, **kwargs):
     **kwargs
         See :ref:`NumPy ufunc docs <ufuncs.kwargs>` for other keyword arguments.
         Ignored if ``indices`` is provided.
+
+    Notes
+    -----
+
+    .. deprecated:: 2.1.0
+        A deprecation warning is shown if ``indices`` is specified as a
+        positional argument. This will need to be specified as a keyword
+        argument in a future release.
 
     See Also
     --------
@@ -396,7 +449,17 @@ def polygons(geometries, holes=None, *, indices=None, out=None, **kwargs):
     return lib.polygons(geometries, holes, out=out, **kwargs)
 
 
-def box(xmin, ymin, xmax, ymax, *, ccw=True, **kwargs):
+# Note: future plan is to change this signature over a few releases:
+# shapely 2.0:
+#   box(xmin, ymin, xmax, ymax, ccw=True, **kwargs)
+# shapely 2.1: shows deprecation warning about positional 'ccw' arg
+# shapely 2.3: change category of warning to FutureWarning
+# shapely 2.4: enforce keyword-only arguments after 'ymax'
+#   box(xmin, ymin, xmax, ymax, *, ccw=True, **kwargs)
+
+
+@deprecate_positional(["ccw"], category=FutureWarning)
+def box(xmin, ymin, xmax, ymax, ccw=True, **kwargs):
     """Create a box Polygon (or an array of boxes).
 
     Parameters
@@ -417,6 +480,14 @@ def box(xmin, ymin, xmax, ymax, *, ccw=True, **kwargs):
     **kwargs
         See :ref:`NumPy ufunc docs <ufuncs.kwargs>` for other keyword arguments.
 
+    Notes
+    -----
+
+    .. deprecated:: 2.1.0
+        A deprecation warning is shown if ``ccw`` is specified as a
+        positional argument. This will need to be specified as a keyword
+        argument in a future release.
+
     See Also
     --------
     polygons : Create an array of Polygons.
@@ -433,7 +504,18 @@ def box(xmin, ymin, xmax, ymax, *, ccw=True, **kwargs):
     return lib.box(xmin, ymin, xmax, ymax, ccw, **kwargs)
 
 
-def multipoints(geometries, *, indices=None, out=None, **kwargs):
+# Note: future plan is to change this signature over a few releases:
+# shapely 2.0:
+#   multipoints(geometries, indices=None, out=None, **kwargs)
+# shapely 2.1: shows deprecation warning about positional 'indices' arg
+#   multipoints(geometries, indices=None, *, out=None, **kwargs)
+# shapely 2.3: change category of warning to FutureWarning
+# shapely 2.4: enforce keyword-only arguments after 'indices'
+#   multipoints(geometries, *, indices=None, out=None, **kwargs)
+
+
+@deprecate_positional(["indices"], category=FutureWarning)
+def multipoints(geometries, indices=None, *, out=None, **kwargs):
     """Create an array of MultiPoints.
 
     Parameters
@@ -451,6 +533,14 @@ def multipoints(geometries, *, indices=None, out=None, **kwargs):
     **kwargs
         See :ref:`NumPy ufunc docs <ufuncs.kwargs>` for other keyword arguments.
         Ignored if ``indices`` is provided.
+
+    Notes
+    -----
+
+    .. deprecated:: 2.1.0
+        A deprecation warning is shown if ``indices`` is specified as a
+        positional argument. This will need to be specified as a keyword
+        argument in a future release.
 
     See Also
     --------
@@ -503,7 +593,18 @@ def multipoints(geometries, *, indices=None, out=None, **kwargs):
         return collections_1d(geometries, indices, typ, out=out)
 
 
-def multilinestrings(geometries, *, indices=None, out=None, **kwargs):
+# Note: future plan is to change this signature over a few releases:
+# shapely 2.0:
+#   multilinestrings(geometries, indices=None, out=None, **kwargs)
+# shapely 2.1: shows deprecation warning about positional 'indices' arg
+#   multilinestrings(geometries, indices=None, *, out=None, **kwargs)
+# shapely 2.3: change category of warning to FutureWarning
+# shapely 2.4: enforce keyword-only arguments after 'indices'
+#   multilinestrings(geometries, *, indices=None, out=None, **kwargs)
+
+
+@deprecate_positional(["indices"], category=FutureWarning)
+def multilinestrings(geometries, indices=None, *, out=None, **kwargs):
     """Create an array of MultiLineStrings.
 
     Parameters
@@ -521,6 +622,14 @@ def multilinestrings(geometries, *, indices=None, out=None, **kwargs):
     **kwargs
         See :ref:`NumPy ufunc docs <ufuncs.kwargs>` for other keyword arguments.
         Ignored if ``indices`` is provided.
+
+    Notes
+    -----
+
+    .. deprecated:: 2.1.0
+        A deprecation warning is shown if ``indices`` is specified as a
+        positional argument. This will need to be specified as a keyword
+        argument in a future release.
 
     See Also
     --------
@@ -541,7 +650,18 @@ def multilinestrings(geometries, *, indices=None, out=None, **kwargs):
         return collections_1d(geometries, indices, typ, out=out)
 
 
-def multipolygons(geometries, *, indices=None, out=None, **kwargs):
+# Note: future plan is to change this signature over a few releases:
+# shapely 2.0:
+#   multipolygons(geometries, indices=None, out=None, **kwargs)
+# shapely 2.1: shows deprecation warning about positional 'indices' arg
+#   multipolygons(geometries, indices=None, *, out=None, **kwargs)
+# shapely 2.3: change category of warning to FutureWarning
+# shapely 2.4: enforce keyword-only arguments after 'indices'
+#   multipolygons(geometries, *, indices=None, out=None, **kwargs)
+
+
+@deprecate_positional(["indices"], category=FutureWarning)
+def multipolygons(geometries, indices=None, *, out=None, **kwargs):
     """Create an array of MultiPolygons.
 
     Parameters
@@ -559,6 +679,14 @@ def multipolygons(geometries, *, indices=None, out=None, **kwargs):
     **kwargs
         See :ref:`NumPy ufunc docs <ufuncs.kwargs>` for other keyword arguments.
         Ignored if ``indices`` is provided.
+
+    Notes
+    -----
+
+    .. deprecated:: 2.1.0
+        A deprecation warning is shown if ``indices`` is specified as a
+        positional argument. This will need to be specified as a keyword
+        argument in a future release.
 
     See Also
     --------
@@ -578,7 +706,18 @@ def multipolygons(geometries, *, indices=None, out=None, **kwargs):
         return collections_1d(geometries, indices, typ, out=out)
 
 
-def geometrycollections(geometries, *, indices=None, out=None, **kwargs):
+# Note: future plan is to change this signature over a few releases:
+# shapely 2.0:
+#   geometrycollections(geometries, indices=None, out=None, **kwargs)
+# shapely 2.1: shows deprecation warning about positional 'indices' arg
+#   geometrycollections(geometries, indices=None, *, out=None, **kwargs)
+# shapely 2.3: change category of warning to FutureWarning
+# shapely 2.4: enforce keyword-only arguments after 'indices'
+#   geometrycollections(geometries, *, indices=None, out=None, **kwargs)
+
+
+@deprecate_positional(["indices"], category=FutureWarning)
+def geometrycollections(geometries, indices=None, out=None, **kwargs):
     """Create an array of GeometryCollections.
 
     Parameters
@@ -596,6 +735,14 @@ def geometrycollections(geometries, *, indices=None, out=None, **kwargs):
     **kwargs
         See :ref:`NumPy ufunc docs <ufuncs.kwargs>` for other keyword arguments.
         Ignored if ``indices`` is provided.
+
+    Notes
+    -----
+
+    .. deprecated:: 2.1.0
+        A deprecation warning is shown if ``indices`` is specified as a
+        positional argument. This will need to be specified as a keyword
+        argument in a future release.
 
     See Also
     --------
