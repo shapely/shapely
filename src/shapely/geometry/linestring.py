@@ -136,7 +136,7 @@ class LineString(BaseGeometry):
     #   offset_curve(self, distance, quad_segs=16, ...)
     # shapely 2.1: shows deprecation warning about positional 'quad_segs', etc.
     # shapely 2.3: change category of warning to FutureWarning
-    # shapely 2.4: enforce keyword-only arguments after 'distance'
+    # shapely 2.4: enforce keyword-only arguments before 'quad_segs'
     #   offset_curve(self, distance, *, quad_segs=16, ...)
 
     @deprecate_positional(

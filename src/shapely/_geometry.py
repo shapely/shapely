@@ -623,7 +623,7 @@ def get_geometry(geometry, index, **kwargs):
 # shapely 2.1: shows deprecation warning about positional 'return_index'
 # shapely 2.3: change category of warning to FutureWarning
 #   get_parts(geometry, return_index=False, *, recursive=False):
-# shapely 2.4: enforce keyword-only arguments after 'geometry'
+# shapely 2.4: enforce keyword-only arguments before 'return_index'
 #   get_parts(geometry, *, return_index=False, recursive=False)
 
 
@@ -720,7 +720,7 @@ MultiPoint([(4, 5), (6, 7)])], return_index=True)
 #   get_rings(geometry, return_index=False)
 # shapely 2.1: shows deprecation warning about positional 'return_index'
 # shapely 2.3: change category of warning to FutureWarning
-# shapely 2.4: enforce keyword-only arguments after 'geometry'
+# shapely 2.4: enforce keyword-only arguments before 'return_index'
 #   get_rings(geometry, *, return_index=False)
 
 

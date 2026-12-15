@@ -469,7 +469,7 @@ class BaseGeometry(shapely.Geometry):
     # shapely 2.1: shows deprecation warning about positional 'cap_style', etc.
     # shapely 2.3: shows deprecation warning about positional 'quad_segs', etc.
     # shapely 2.4: change category of warning to FutureWarning
-    # shapely 2.5: enforce keyword-only arguments after 'quad_segs'
+    # shapely 2.5: enforce keyword-only arguments before 'quad_segs'
     #   buffer(self, geometry, distance, *, quad_segs=16, cap_style="round", ...)
 
     @deprecate_positional(
@@ -620,7 +620,7 @@ class BaseGeometry(shapely.Geometry):
     #   simplify(self, tolerance, preserve_topology=True)
     # shapely 2.1: shows deprecation warning about positional 'preserve_topology'
     # shapely 2.3: change category of warning to FutureWarning
-    # shapely 2.4: enforce keyword-only arguments after 'tolerance'
+    # shapely 2.4: enforce keyword-only arguments before 'preserve_topology'
     #   simplify(self, tolerance, *, preserve_topology=True)
 
     @deprecate_positional(["preserve_topology"], category=FutureWarning)
@@ -673,7 +673,7 @@ class BaseGeometry(shapely.Geometry):
     #   difference(self, other, grid_size=None)
     # shapely 2.1: shows deprecation warning about positional 'grid_size' arg
     # shapely 2.3: change category of warning to FutureWarning
-    # shapely 2.4: enforce keyword-only arguments after 'other'
+    # shapely 2.4: enforce keyword-only arguments before 'grid_size'
     #   difference(self, other, *, grid_size=None)
 
     @deprecate_positional(["grid_size"], category=FutureWarning)
@@ -694,7 +694,7 @@ class BaseGeometry(shapely.Geometry):
     #   intersection(self, other, grid_size=None)
     # shapely 2.1: shows deprecation warning about positional 'grid_size' arg
     # shapely 2.3: change category of warning to FutureWarning
-    # shapely 2.4: enforce keyword-only arguments after 'other'
+    # shapely 2.4: enforce keyword-only arguments before 'grid_size'
     #   intersection(self, other, *, grid_size=None)
 
     @deprecate_positional(["grid_size"], category=FutureWarning)
@@ -717,7 +717,7 @@ class BaseGeometry(shapely.Geometry):
     #   symmetric_difference(self, other, grid_size=None)
     # shapely 2.1: shows deprecation warning about positional 'grid_size' arg
     # shapely 2.3: change category of warning to FutureWarning
-    # shapely 2.4: enforce keyword-only arguments after 'other'
+    # shapely 2.4: enforce keyword-only arguments before 'grid_size'
     #   symmetric_difference(self, other, *, grid_size=None)
 
     @deprecate_positional(["grid_size"], category=FutureWarning)
@@ -740,7 +740,7 @@ class BaseGeometry(shapely.Geometry):
     #   union(self, other, grid_size=None)
     # shapely 2.1: shows deprecation warning about positional 'grid_size' arg
     # shapely 2.3: change category of warning to FutureWarning
-    # shapely 2.4: enforce keyword-only arguments after 'other'
+    # shapely 2.4: enforce keyword-only arguments before 'grid_size'
     #   union(self, other, *, grid_size=None)
 
     @deprecate_positional(["grid_size"], category=FutureWarning)
@@ -979,7 +979,7 @@ class BaseGeometry(shapely.Geometry):
     #   line_locate_point(self, other, normalized=False)
     # shapely 2.1: shows deprecation warning about positional 'normalized'
     # shapely 2.3: change category of warning to FutureWarning
-    # shapely 2.4: enforce keyword-only arguments after 'other'
+    # shapely 2.4: enforce keyword-only arguments before 'normalized'
     #   line_locate_point(self, other, *, normalized=False)
 
     @deprecate_positional(["normalized"], category=FutureWarning)
@@ -1000,7 +1000,7 @@ class BaseGeometry(shapely.Geometry):
     #   project(self, other, normalized=False)
     # shapely 2.1: shows deprecation warning about positional 'normalized'
     # shapely 2.3: change category of warning to FutureWarning
-    # shapely 2.4: enforce keyword-only arguments after 'other'
+    # shapely 2.4: enforce keyword-only arguments before 'normalized'
     #   project(self, other, *, normalized=False)
 
     @deprecate_positional(["normalized"], category=FutureWarning)
@@ -1021,7 +1021,7 @@ class BaseGeometry(shapely.Geometry):
     #   line_interpolate_point(self, distance, normalized=False)
     # shapely 2.1: shows deprecation warning about positional 'normalized'
     # shapely 2.3: change category of warning to FutureWarning
-    # shapely 2.4: enforce keyword-only arguments after 'distance'
+    # shapely 2.4: enforce keyword-only arguments before 'normalized'
     #   line_interpolate_point(self, distance, *, normalized=False)
 
     @deprecate_positional(["normalized"], category=FutureWarning)
@@ -1043,7 +1043,7 @@ class BaseGeometry(shapely.Geometry):
     #   interpolate(self, distance, normalized=False)
     # shapely 2.1: shows deprecation warning about positional 'normalized'
     # shapely 2.3: change category of warning to FutureWarning
-    # shapely 2.4: enforce keyword-only arguments after 'distance'
+    # shapely 2.4: enforce keyword-only arguments before 'normalized'
     #   interpolate(self, distance, *, normalized=False)
 
     @deprecate_positional(["normalized"], category=FutureWarning)

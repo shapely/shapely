@@ -21,7 +21,7 @@ __all__ = [
 # shapely 2.1: shows deprecation warning about positional 'include_z' arg
 #   transform(geometry, transformation, include_z=False, *, interleaved=True)
 # shapely 2.3: change category of warning to FutureWarning
-# shapely 2.4: enforce keyword-only arguments after 'transformation'
+# shapely 2.4: enforce keyword-only arguments before 'include_z'
 #   transform(geometry, transformation, *, include_z=False, interleaved=True)
 
 
@@ -328,7 +328,7 @@ def count_coordinates(geometry):
 # shapely 2.1: shows deprecation warning about positional 'include_z' and 'return_index'
 #   get_coordinates(geometry, include_z=False, return_index=False, *, include_m=False)
 # shapely 2.3: change category of warning to FutureWarning
-# shapely 2.4: enforce keyword-only arguments after 'geometry'
+# shapely 2.4: enforce keyword-only arguments before 'include_z'
 #   get_coordinates(geometry, *, include_z=False, include_m=False, return_index=False)
 
 

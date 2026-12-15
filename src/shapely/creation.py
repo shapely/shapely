@@ -47,7 +47,7 @@ def _xyz_to_coords(x, y, z):
 # shapely 2.1: shows deprecation warning about positional 'indices' arg
 #   points(coords, y=None, z=None, indices=None, *, handle_nan=HandleNaN.allow, out=None, **kwargs)  # noqa: E501
 # shapely 2.3: change category of warning to FutureWarning
-# shapely 2.4: enforce keyword-only arguments after 'z'
+# shapely 2.4: enforce keyword-only arguments before 'indices'
 #   points(coords, y=None, z=None, *, indices=None, handle_nan=HandleNaN.allow, out=None, **kwargs)  # noqa: E501
 
 
@@ -139,7 +139,7 @@ def points(
 # shapely 2.1: shows deprecation warning about positional 'indices' arg
 #   linestrings(coords, y=None, z=None, indices=None, *, handle_nan=HandleNaN.allow, out=None, **kwargs)  # noqa: E501
 # shapely 2.3: change category of warning to FutureWarning
-# shapely 2.4: enforce keyword-only arguments after 'z'
+# shapely 2.4: enforce keyword-only arguments before 'indices'
 #   linestrings(coords, y=None, z=None, *, indices=None, handle_nan=HandleNaN.allow, out=None, **kwargs)  # noqa: E501
 
 
@@ -245,7 +245,7 @@ def linestrings(
 # shapely 2.1: shows deprecation warning about positional 'indices' arg
 #   linearrings(coords, y=None, z=None, indices=None, *, handle_nan=HandleNaN.allow, out=None, **kwargs)  # noqa: E501
 # shapely 2.3: change category of warning to FutureWarning
-# shapely 2.4: enforce keyword-only arguments after 'z'
+# shapely 2.4: enforce keyword-only arguments before 'indices'
 #   linearrings(coords, y=None, z=None, *, indices=None, handle_nan=HandleNaN.allow, out=None, **kwargs)  # noqa: E501
 
 
@@ -352,7 +352,7 @@ def linearrings(
 # shapely 2.1: shows deprecation warning about positional 'indices' arg
 #   polygons(geometries, holes=None, indices=None, *, out=None, **kwargs)
 # shapely 2.3: change category of warning to FutureWarning
-# shapely 2.4: enforce keyword-only arguments after 'holes'
+# shapely 2.4: enforce keyword-only arguments before 'indices'
 #   polygons(geometries, holes=None, *, indices=None, out=None, **kwargs)
 
 
@@ -469,7 +469,7 @@ def polygons(geometries, holes=None, indices=None, *, out=None, **kwargs):
 #   box(xmin, ymin, xmax, ymax, ccw=True, **kwargs)
 # shapely 2.1: shows deprecation warning about positional 'ccw' arg
 # shapely 2.3: change category of warning to FutureWarning
-# shapely 2.4: enforce keyword-only arguments after 'ymax'
+# shapely 2.4: enforce keyword-only arguments before 'ccw'
 #   box(xmin, ymin, xmax, ymax, *, ccw=True, **kwargs)
 
 
@@ -525,7 +525,7 @@ def box(xmin, ymin, xmax, ymax, ccw=True, **kwargs):
 # shapely 2.1: shows deprecation warning about positional 'indices' arg
 #   multipoints(geometries, indices=None, *, out=None, **kwargs)
 # shapely 2.3: change category of warning to FutureWarning
-# shapely 2.4: enforce keyword-only arguments after 'indices'
+# shapely 2.4: enforce keyword-only arguments before 'indices'
 #   multipoints(geometries, *, indices=None, out=None, **kwargs)
 
 
@@ -614,7 +614,7 @@ def multipoints(geometries, indices=None, *, out=None, **kwargs):
 # shapely 2.1: shows deprecation warning about positional 'indices' arg
 #   multilinestrings(geometries, indices=None, *, out=None, **kwargs)
 # shapely 2.3: change category of warning to FutureWarning
-# shapely 2.4: enforce keyword-only arguments after 'indices'
+# shapely 2.4: enforce keyword-only arguments before 'indices'
 #   multilinestrings(geometries, *, indices=None, out=None, **kwargs)
 
 
@@ -671,7 +671,7 @@ def multilinestrings(geometries, indices=None, *, out=None, **kwargs):
 # shapely 2.1: shows deprecation warning about positional 'indices' arg
 #   multipolygons(geometries, indices=None, *, out=None, **kwargs)
 # shapely 2.3: change category of warning to FutureWarning
-# shapely 2.4: enforce keyword-only arguments after 'indices'
+# shapely 2.4: enforce keyword-only arguments before 'indices'
 #   multipolygons(geometries, *, indices=None, out=None, **kwargs)
 
 
@@ -727,7 +727,7 @@ def multipolygons(geometries, indices=None, *, out=None, **kwargs):
 # shapely 2.1: shows deprecation warning about positional 'indices' arg
 #   geometrycollections(geometries, indices=None, *, out=None, **kwargs)
 # shapely 2.3: change category of warning to FutureWarning
-# shapely 2.4: enforce keyword-only arguments after 'indices'
+# shapely 2.4: enforce keyword-only arguments before 'indices'
 #   geometrycollections(geometries, *, indices=None, out=None, **kwargs)
 
 

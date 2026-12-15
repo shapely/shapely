@@ -126,7 +126,7 @@ MultiLineString, MultiPoint, Point, Polygon
 #   buffer(geometry, distance, quad_segs=8, ...)
 # shapely 2.1: shows deprecation warning about positional 'quad_segs', etc.
 # shapely 2.3: change category of warning to FutureWarning
-# shapely 2.4: enforce keyword-only arguments after 'distance'
+# shapely 2.4: enforce keyword-only arguments before 'quad_segs'
 #   buffer(geometry, distance, *, quad_segs=8, ...)
 
 
@@ -256,7 +256,7 @@ def buffer(
 #   offset_curve(geometry, distance, quad_segs=8, ...)
 # shapely 2.1: shows deprecation warning about positional 'quad_segs', etc.
 # shapely 2.3: change category of warning to FutureWarning
-# shapely 2.4: enforce keyword-only arguments after 'distance'
+# shapely 2.4: enforce keyword-only arguments before 'quad_segs'
 #   offset_curve(geometry, distance, *, quad_segs=8, ...)
 
 
@@ -1079,7 +1079,7 @@ def segmentize(geometry, max_segment_length, **kwargs):
 #   simplify(geometry, tolerance, preserve_topology=True, **kwargs)
 # shapely 2.1: shows deprecation warning about positional 'preserve_topology'
 # shapely 2.3: change category of warning to FutureWarning
-# shapely 2.4: enforce keyword-only arguments after 'tolerance'
+# shapely 2.4: enforce keyword-only arguments before 'preserve_topology'
 #   simplify(geometry, tolerance, *, preserve_topology=True, **kwargs)
 
 
@@ -1289,7 +1289,7 @@ def split(geometry, splitter, **kwargs):
 #   voronoi_polygons(geometry, tolerance=0.0, extend_to=None, ...)
 # shapely 2.1: shows deprecation warning about positional 'extend_to'
 # shapely 2.3: change category of warning to FutureWarning
-# shapely 2.4: enforce keyword-only arguments after 'tolerance'
+# shapely 2.4: enforce keyword-only arguments before 'extend_to'
 #   voronoi_polygons(geometry, tolerance=0.0, *, extend_to=None, ...)
 
 

@@ -16,7 +16,7 @@ __all__ = [
 #   line_interpolate_point(line, distance, normalized=False, **kwargs)
 # shapely 2.1: shows deprecation warning about positional 'normalized' arg
 # shapely 2.3: change category of warning to FutureWarning
-# shapely 2.4: enforce keyword-only arguments after 'normalized'
+# shapely 2.4: enforce keyword-only arguments before 'normalized'
 #   line_interpolate_point(line, distance, *, normalized=False, **kwargs)
 
 
@@ -67,7 +67,7 @@ def line_interpolate_point(line, distance, normalized=False, **kwargs):
 #   line_locate_point(line, other, normalized=False, **kwargs)
 # shapely 2.1: shows deprecation warning about positional 'normalized' arg
 # shapely 2.3: change category of warning to FutureWarning
-# shapely 2.4: enforce keyword-only arguments after 'normalized'
+# shapely 2.4: enforce keyword-only arguments before 'normalized'
 #   line_locate_point(line, other, *, normalized=False, **kwargs)
 
 
@@ -117,7 +117,7 @@ def line_locate_point(line, other, normalized=False, **kwargs):
 #   line_merge(line, directed=False, **kwargs)
 # shapely 2.3: shows deprecation warning about positional 'directed'
 # shapely 2.4: change category of warning to FutureWarning
-# shapely 2.5: enforce keyword-only arguments after 'line'
+# shapely 2.5: enforce keyword-only arguments before 'directed'
 #   line_merge(line, *, directed=False, **kwargs)
 
 

@@ -31,7 +31,7 @@ __all__ = [
 #   difference(a, b, grid_size=None, **kwargs)
 # shapely 2.1: shows deprecation warning about positional 'grid_size' arg
 # shapely 2.3: change category of warning to FutureWarning
-# shapely 2.4: enforce keyword-only arguments after 'b'
+# shapely 2.4: enforce keyword-only arguments before 'grid_size'
 #   difference(a, b, *, grid_size=None, **kwargs)
 
 
@@ -103,7 +103,7 @@ def difference(a, b, grid_size=None, **kwargs):
 #   intersection(a, b, grid_size=None, **kwargs)
 # shapely 2.1: shows deprecation warning about positional 'grid_size' arg
 # shapely 2.3: change category of warning to FutureWarning
-# shapely 2.4: enforce keyword-only arguments after 'b'
+# shapely 2.4: enforce keyword-only arguments before 'grid_size'
 #   intersection(a, b, *, grid_size=None, **kwargs)
 
 
@@ -170,7 +170,7 @@ def intersection(a, b, grid_size=None, **kwargs):
 #   intersection_all(geometries, axis=None, **kwargs)
 # shapely 2.1: shows deprecation warning about positional 'axis' arg
 # shapely 2.3: change category of warning to FutureWarning
-# shapely 2.4: enforce keyword-only arguments after 'geometries'
+# shapely 2.4: enforce keyword-only arguments before 'axis'
 #   intersection_all(geometries, *, axis=None, **kwargs)
 
 
@@ -234,7 +234,7 @@ def intersection_all(geometries, axis=None, **kwargs):
 #   symmetric_difference(a, b, grid_size=None, **kwargs)
 # shapely 2.1: shows deprecation warning about positional 'grid_size' arg
 # shapely 2.3: change category of warning to FutureWarning
-# shapely 2.4: enforce keyword-only arguments after 'b'
+# shapely 2.4: enforce keyword-only arguments before 'grid_size'
 #   symmetric_difference(a, b, *, grid_size=None, **kwargs)
 
 
@@ -301,7 +301,7 @@ def symmetric_difference(a, b, grid_size=None, **kwargs):
 #   symmetric_difference_all(geometries, axis=None, **kwargs)
 # shapely 2.1: shows deprecation warning about positional 'axis' arg
 # shapely 2.3: change category of warning to FutureWarning
-# shapely 2.4: enforce keyword-only arguments after 'geometries'
+# shapely 2.4: enforce keyword-only arguments before 'axis'
 #   symmetric_difference_all(geometries, *, axis=None, **kwargs)
 
 
@@ -380,7 +380,7 @@ def symmetric_difference_all(geometries, axis=None, **kwargs):
 #   union(a, b, grid_size=None, **kwargs)
 # shapely 2.1: shows deprecation warning about positional 'grid_size' arg
 # shapely 2.3: change category of warning to FutureWarning
-# shapely 2.4: enforce keyword-only arguments after 'b'
+# shapely 2.4: enforce keyword-only arguments before 'grid_size'
 #   union(a, b, *, grid_size=None, **kwargs)
 
 
@@ -449,7 +449,7 @@ def union(a, b, grid_size=None, **kwargs):
 #   union_all(geometries, grid_size=None, axis=None, **kwargs)
 # shapely 2.1: shows deprecation warning about positional 'grid_size' arg
 # shapely 2.3: change category of warning to FutureWarning
-# shapely 2.4: enforce keyword-only arguments after 'geometries'
+# shapely 2.4: enforce keyword-only arguments before 'grid_size'
 #   union_all(geometries, *, grid_size=None, axis=None, **kwargs)
 
 
@@ -591,7 +591,7 @@ def coverage_union(a, b, **kwargs):
 #   coverage_union_all(geometries, axis=None, **kwargs)
 # shapely 2.1: shows deprecation warning about positional 'axis' arg
 # shapely 2.3: change category of warning to FutureWarning
-# shapely 2.4: enforce keyword-only arguments after 'geometries'
+# shapely 2.4: enforce keyword-only arguments before 'axis'
 #   coverage_union_all(geometries, *, axis=None, **kwargs)
 
 

@@ -36,7 +36,7 @@ WKBFlavorOptions = ParamEnum("WKBFlavorOptions", {"extended": 1, "iso": 2})
 # shapely 2.3: shows deprecation warning about positional 'rounding_precision', etc.
 #   to_wkt(geometry, rounding_precision=6, trim=True, ...)
 # shapely 2.4: change category of warning to FutureWarning
-# shapely 2.5: enforce keyword-only arguments after 'geometry'
+# shapely 2.5: enforce keyword-only arguments before 'rounding_precision'
 #   to_wkt(geometry, *, rounding_precision=6, trim=True, ...)
 @deprecate_positional(
     ["rounding_precision", "trim", "output_dimension", "old_3d"],
@@ -143,7 +143,7 @@ def to_wkt(
 # shapely 2.3: shows deprecation warning about positional 'hex', etc.
 #   to_wkb(geometry, hex=False, output_dimension=None, ...)
 # shapely 2.4: change category of warning to FutureWarning
-# shapely 2.5: enforce keyword-only arguments after 'geometry'
+# shapely 2.5: enforce keyword-only arguments before 'hex'
 #   to_wkb(geometry, *, hex=False, output_dimension=None, ...)
 @deprecate_positional(
     ["hex", "output_dimension", "byte_order", "include_srid", "flavor"],

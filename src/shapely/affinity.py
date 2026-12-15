@@ -127,9 +127,9 @@ def interpret_origin(geom, origin, ndim):
 # Note: future plan is to change this signature over a few releases:
 # shapely 2.2:
 #   rotate(geom, angle, origin="center", use_radians=False)
-# shapely 2.3: shows deprecation warning about positional 'origin'
+# shapely 2.3: shows deprecation warning about positional 'origin', etc.
 # shapely 2.4: change category of warning to FutureWarning
-# shapely 2.5: enforce keyword-only arguments after 'polygon'
+# shapely 2.5: enforce keyword-only arguments before 'origin'
 #   rotate(geom, angle, *, origin="center", use_radians=False)
 
 
@@ -180,9 +180,9 @@ def rotate(geom, angle, origin="center", use_radians=False):
 # Note: future plan is to change this signature over a few releases:
 # shapely 2.2:
 #   scale(geom, xfact=1.0, yfact=1.0, zfact=1.0, origin="center")
-# shapely 2.3: shows deprecation warning about positional 'origin'
+# shapely 2.3: shows deprecation warning about positional 'origin' arg
 # shapely 2.4: change category of warning to FutureWarning
-# shapely 2.5: enforce keyword-only arguments after 'polygon'
+# shapely 2.5: enforce keyword-only arguments before 'origin'
 #   scale(geom, xfact=1.0, yfact=1.0, zfact=1.0, *, origin="center")
 
 
@@ -225,9 +225,9 @@ def scale(geom, xfact=1.0, yfact=1.0, zfact=1.0, origin="center"):
 # Note: future plan is to change this signature over a few releases:
 # shapely 2.2:
 #   skew(geom, xs=0.0, ys=0.0, origin="center", use_radians=False)
-# shapely 2.3: shows deprecation warning about positional 'origin'
+# shapely 2.3: shows deprecation warning about positional 'origin', etc.
 # shapely 2.4: change category of warning to FutureWarning
-# shapely 2.5: enforce keyword-only arguments after 'polygon'
+# shapely 2.5: enforce keyword-only arguments before 'origin'
 #   skew(geom, xs=0.0, ys=0.0, *, origin="center", use_radians=False)
 
 
