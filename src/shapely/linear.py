@@ -121,7 +121,7 @@ def line_locate_point(line, other, normalized=False, **kwargs):
 #   line_merge(line, *, directed=False, **kwargs)
 
 
-@deprecate_positional(["directed"], category=FutureWarning)
+@deprecate_positional(["directed"], category=DeprecationWarning)
 def line_merge(line, directed=False, **kwargs):
     """Return (Multi)LineStrings formed by combining the lines in a MultiLineString.
 
