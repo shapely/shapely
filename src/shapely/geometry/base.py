@@ -538,6 +538,12 @@ class BaseGeometry(shapely.Geometry):
             For backwards compatibility of renamed parameters. If an unsupported
             kwarg is passed, a `ValueError` will be raised.
 
+            .. deprecated:: 2.1.0
+                A deprecation warning is shown if ``quad_segs``,  ``cap_style``,
+                ``join_style``, ``mitre_limit`` or ``single_sided`` are
+                specified as positional arguments. In a future release, these will
+                need to be specified as keyword arguments.
+
         Returns
         -------
         Geometry
@@ -546,12 +552,6 @@ class BaseGeometry(shapely.Geometry):
         -----
         The return value is a strictly two-dimensional geometry. All
         Z coordinates of the original geometry will be ignored.
-
-        .. deprecated:: 2.1.0
-            A deprecation warning is shown if ``quad_segs``,  ``cap_style``,
-            ``join_style``, ``mitre_limit`` or ``single_sided`` are
-            specified as positional arguments. In a future release, these will
-            need to be specified as keyword arguments.
 
         Examples
         --------
@@ -631,6 +631,11 @@ class BaseGeometry(shapely.Geometry):
         tolerance distance from the original. Unless the topology preserving
         option is used, the algorithm may produce self-intersecting or
         otherwise invalid geometries.
+
+        .. deprecated:: 2.1.0
+            A deprecation warning is shown if ``preserve_topology`` is specified
+            as a positional argument. This will need to be specified as a keyword
+            argument in a future release.
         """
         try:
             tolerance = float(tolerance)
@@ -681,6 +686,11 @@ class BaseGeometry(shapely.Geometry):
         """Return the difference of the geometries.
 
         Refer to `shapely.difference` for full documentation.
+
+        .. deprecated:: 2.1.0
+            A deprecation warning is shown if ``grid_size`` is specified as a
+            positional argument. This will need to be specified as a keyword
+            argument in a future release.
         """
         if shapely.lib.is_valid_input_scalar(other):
             if grid_size is None:
@@ -702,6 +712,11 @@ class BaseGeometry(shapely.Geometry):
         """Return the intersection of the geometries.
 
         Refer to `shapely.intersection` for full documentation.
+
+        .. deprecated:: 2.1.0
+            A deprecation warning is shown if ``grid_size`` is specified as a
+            positional argument. This will need to be specified as a keyword
+            argument in a future release.
         """
         if shapely.lib.is_valid_input_scalar(other):
             if grid_size is None:
@@ -725,6 +740,11 @@ class BaseGeometry(shapely.Geometry):
         """Return the symmetric difference of the geometries.
 
         Refer to `shapely.symmetric_difference` for full documentation.
+
+        .. deprecated:: 2.1.0
+            A deprecation warning is shown if ``grid_size`` is specified as a
+            positional argument. This will need to be specified as a keyword
+            argument in a future release.
         """
         if shapely.lib.is_valid_input_scalar(other):
             if grid_size is None:
@@ -748,6 +768,11 @@ class BaseGeometry(shapely.Geometry):
         """Return the union of the geometries.
 
         Refer to `shapely.union` for full documentation.
+
+        .. deprecated:: 2.1.0
+            A deprecation warning is shown if ``grid_size`` is specified as a
+            positional argument. This will need to be specified as a keyword
+            argument in a future release.
         """
         if shapely.lib.is_valid_input_scalar(other):
             if grid_size is None:
@@ -990,6 +1015,11 @@ class BaseGeometry(shapely.Geometry):
         length of the linear geometry.
 
         Alias of `project`.
+
+        .. deprecated:: 2.1.0
+            A deprecation warning is shown if ``normalized`` is specified as a
+            positional argument. This will need to be specified as a keyword
+            argument in a future release.
         """
         return _maybe_unpack(
             shapely.line_locate_point(self, other, normalized=normalized)
@@ -1011,6 +1041,11 @@ class BaseGeometry(shapely.Geometry):
         length of the linear geometry.
 
         Alias of `line_locate_point`.
+
+        .. deprecated:: 2.1.0
+            A deprecation warning is shown if ``normalized`` is specified as a
+            positional argument. This will need to be specified as a keyword
+            argument in a future release.
         """
         return _maybe_unpack(
             shapely.line_locate_point(self, other, normalized=normalized)
@@ -1035,6 +1070,11 @@ class BaseGeometry(shapely.Geometry):
         fraction of the geometry's length.
 
         Alias of `interpolate`.
+
+        .. deprecated:: 2.1.0
+            A deprecation warning is shown if ``normalized`` is specified as a
+            positional argument. This will need to be specified as a keyword
+            argument in a future release.
         """
         return self._line_interpolate_point(distance, normalized=normalized)
 
@@ -1057,6 +1097,11 @@ class BaseGeometry(shapely.Geometry):
         fraction of the geometry's length.
 
         Alias of `line_interpolate_point`.
+
+        .. deprecated:: 2.1.0
+            A deprecation warning is shown if ``normalized`` is specified as a
+            positional argument. This will need to be specified as a keyword
+            argument in a future release.
         """
         return self._line_interpolate_point(distance, normalized=normalized)
 

@@ -62,20 +62,17 @@ def transform(
         the transformation function. Note that this inference
         can be unreliable with empty geometries or NaN coordinates: for a
         guaranteed result, it is recommended to specify ``include_z`` explicitly.
+
+        .. deprecated:: 2.1.0
+            A deprecation warning is shown if ``include_z`` is specified as a
+            positional argument. This will need to be specified as a keyword
+            argument in a future release.
     interleaved : bool, default True
         If set to False, the transformation function should accept 2 or 3 separate
         one-dimensional coordinate arrays as arguments (x, y and optional z) instead
         of a single one. The return value must be a tuple of (x, y and optional z).
 
         .. versionadded:: 2.1.0
-
-    Notes
-    -----
-
-    .. deprecated:: 2.1.0
-        A deprecation warning is shown if ``include_z`` is specified as a
-        positional argument. This will need to be specified as a keyword
-        argument in a future release.
 
     See Also
     --------
@@ -360,13 +357,10 @@ def get_coordinates(geometry, include_z=False, return_index=False, *, include_m=
         ndarray of integers. For multidimensional arrays, this indexes into the
         flattened array (in C contiguous order).
 
-    Notes
-    -----
-
-    .. deprecated:: 2.1.0
-        A deprecation warning is shown if ``include_z`` or ``return_index`` are
-        specified as positional arguments. In a future release, these will
-        need to be specified as keyword arguments.
+        .. deprecated:: 2.1.0
+            A deprecation warning is shown if ``include_z`` or ``return_index`` are
+            specified as positional arguments. In a future release, these will
+            need to be specified as keyword arguments.
 
     Examples
     --------

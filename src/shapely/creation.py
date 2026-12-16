@@ -79,6 +79,11 @@ def points(
         indices should be an array of shape (N,) with integers in increasing
         order. Missing indices result in a ValueError unless ``out`` is
         provided, in which case the original value in ``out`` is kept.
+
+        .. deprecated:: 2.1.0
+            A deprecation warning is shown if ``indices`` is specified as a
+            positional argument. This will need to be specified as a keyword
+            argument in a future release.
     handle_nan : shapely.HandleNaN or {'allow', 'skip', 'error'}, default 'allow'
         Specifies what to do when a NaN or Inf is encountered in the coordinates:
 
@@ -174,6 +179,11 @@ def linestrings(
         indices should be an array of shape (N,) with integers in increasing
         order. Missing indices result in a ValueError unless ``out`` is
         provided, in which case the original value in ``out`` is kept.
+
+        .. deprecated:: 2.1.0
+            A deprecation warning is shown if ``indices`` is specified as a
+            positional argument. This will need to be specified as a keyword
+            argument in a future release.
     handle_nan : shapely.HandleNaN or {'allow', 'skip', 'error'}, default 'allow'
         Specifies what to do when a NaN or Inf is encountered in the coordinates:
 
@@ -283,6 +293,11 @@ def linearrings(
         indices should be an array of shape (N,) with integers in increasing
         order. Missing indices result in a ValueError unless ``out`` is
         provided, in which case the original value in ``out`` is kept.
+
+        .. deprecated:: 2.1.0
+            A deprecation warning is shown if ``indices`` is specified as a
+            positional argument. This will need to be specified as a keyword
+            argument in a future release.
     handle_nan : shapely.HandleNaN or {'allow', 'skip', 'error'}, default 'allow'
         Specifies what to do when a NaN or Inf is encountered in the coordinates:
 
@@ -379,19 +394,16 @@ def polygons(geometries, holes=None, indices=None, *, out=None, **kwargs):
         Indices should be in increasing order. Missing indices result in a
         ValueError unless ``out`` is  provided, in which case the original value
         in ``out`` is kept.
+
+        .. deprecated:: 2.1.0
+            A deprecation warning is shown if ``indices`` is specified as a
+            positional argument. This will need to be specified as a keyword
+            argument in a future release.
     out : ndarray, optional
         An array (with dtype object) to output the geometries into.
     **kwargs
         See :ref:`NumPy ufunc docs <ufuncs.kwargs>` for other keyword arguments.
         Ignored if ``indices`` is provided.
-
-    Notes
-    -----
-
-    .. deprecated:: 2.1.0
-        A deprecation warning is shown if ``indices`` is specified as a
-        positional argument. This will need to be specified as a keyword
-        argument in a future release.
 
     See Also
     --------
@@ -492,16 +504,13 @@ def box(xmin, ymin, xmax, ymax, ccw=True, **kwargs):
         from bottom right coordinate (xmax, ymin).
         If False, box will be created in clockwise direction starting from
         bottom left coordinate (xmin, ymin).
+
+        .. deprecated:: 2.1.0
+            A deprecation warning is shown if ``ccw`` is specified as a
+            positional argument. This will need to be specified as a keyword
+            argument in a future release.
     **kwargs
         See :ref:`NumPy ufunc docs <ufuncs.kwargs>` for other keyword arguments.
-
-    Notes
-    -----
-
-    .. deprecated:: 2.1.0
-        A deprecation warning is shown if ``ccw`` is specified as a
-        positional argument. This will need to be specified as a keyword
-        argument in a future release.
 
     See Also
     --------
@@ -543,19 +552,16 @@ def multipoints(geometries, indices=None, *, out=None, **kwargs):
         sizes. Indices should be in increasing order. Missing indices result
         in a ValueError unless ``out`` is  provided, in which case the original
         value in ``out`` is kept.
+
+        .. deprecated:: 2.1.0
+            A deprecation warning is shown if ``indices`` is specified as a
+            positional argument. This will need to be specified as a keyword
+            argument in a future release.
     out : ndarray, optional
         An array (with dtype object) to output the geometries into.
     **kwargs
         See :ref:`NumPy ufunc docs <ufuncs.kwargs>` for other keyword arguments.
         Ignored if ``indices`` is provided.
-
-    Notes
-    -----
-
-    .. deprecated:: 2.1.0
-        A deprecation warning is shown if ``indices`` is specified as a
-        positional argument. This will need to be specified as a keyword
-        argument in a future release.
 
     See Also
     --------
@@ -632,19 +638,16 @@ def multilinestrings(geometries, indices=None, *, out=None, **kwargs):
         sizes. Indices should be in increasing order. Missing indices result
         in a ValueError unless ``out`` is  provided, in which case the original
         value in ``out`` is kept.
+
+        .. deprecated:: 2.1.0
+            A deprecation warning is shown if ``indices`` is specified as a
+            positional argument. This will need to be specified as a keyword
+            argument in a future release.
     out : ndarray, optional
         An array (with dtype object) to output the geometries into.
     **kwargs
         See :ref:`NumPy ufunc docs <ufuncs.kwargs>` for other keyword arguments.
         Ignored if ``indices`` is provided.
-
-    Notes
-    -----
-
-    .. deprecated:: 2.1.0
-        A deprecation warning is shown if ``indices`` is specified as a
-        positional argument. This will need to be specified as a keyword
-        argument in a future release.
 
     See Also
     --------
@@ -689,19 +692,16 @@ def multipolygons(geometries, indices=None, *, out=None, **kwargs):
         sizes. Indices should be in increasing order. Missing indices result
         in a ValueError unless ``out`` is  provided, in which case the original
         value in ``out`` is kept.
+
+        .. deprecated:: 2.1.0
+            A deprecation warning is shown if ``indices`` is specified as a
+            positional argument. This will need to be specified as a keyword
+            argument in a future release.
     out : ndarray, optional
         An array (with dtype object) to output the geometries into.
     **kwargs
         See :ref:`NumPy ufunc docs <ufuncs.kwargs>` for other keyword arguments.
         Ignored if ``indices`` is provided.
-
-    Notes
-    -----
-
-    .. deprecated:: 2.1.0
-        A deprecation warning is shown if ``indices`` is specified as a
-        positional argument. This will need to be specified as a keyword
-        argument in a future release.
 
     See Also
     --------
@@ -745,19 +745,16 @@ def geometrycollections(geometries, indices=None, out=None, **kwargs):
         sizes. Indices should be in increasing order. Missing indices result
         in a ValueError unless ``out`` is  provided, in which case the original
         value in ``out`` is kept.
+
+        .. deprecated:: 2.1.0
+            A deprecation warning is shown if ``indices`` is specified as a
+            positional argument. This will need to be specified as a keyword
+            argument in a future release.
     out : ndarray, optional
         An array (with dtype object) to output the geometries into.
     **kwargs
         See :ref:`NumPy ufunc docs <ufuncs.kwargs>` for other keyword arguments.
         Ignored if ``indices`` is provided.
-
-    Notes
-    -----
-
-    .. deprecated:: 2.1.0
-        A deprecation warning is shown if ``indices`` is specified as a
-        positional argument. This will need to be specified as a keyword
-        argument in a future release.
 
     See Also
     --------

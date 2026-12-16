@@ -108,14 +108,11 @@ def plot_polygon(
     **kwargs
         Additional keyword arguments passed to the matplotlib Patch.
 
-    Notes
-    -----
-
-    .. deprecated:: 2.3.0
-        A deprecation warning is shown if ``ax``,  ``add_points``, ``color``,
-        ``facecolor``, ``edgecolor`` or ``linewidth`` are specified as
-        positional arguments. In a future release, these will need to be
-        specified as keyword arguments.
+        .. deprecated:: 2.3.0
+            A deprecation warning is shown if ``ax``,  ``add_points``, ``color``,
+            ``facecolor``, ``edgecolor`` or ``linewidth`` are specified as
+            positional arguments. In a future release, these will need to be
+            specified as keyword arguments.
 
     Returns
     -------
@@ -185,13 +182,10 @@ def plot_line(line, ax=None, add_points=True, color=None, linewidth=2, **kwargs)
     **kwargs
         Additional keyword arguments passed to the matplotlib Patch.
 
-    Notes
-    -----
-
-    .. deprecated:: 2.3.0
-        A deprecation warning is shown if ``ax``,  ``add_points``, ``color``,
-        or ``linewidth`` are specified as positional arguments. In a future
-        release, these will need to be specified as keyword arguments.
+        .. deprecated:: 2.3.0
+            A deprecation warning is shown if ``ax``,  ``add_points``, ``color``,
+            or ``linewidth`` are specified as positional arguments. In a future
+            release, these will need to be specified as keyword arguments.
 
     Returns
     -------
@@ -253,13 +247,10 @@ def plot_points(geom, ax=None, color=None, marker="o", **kwargs):
     **kwargs
         Additional keyword arguments passed to matplotlib `plot` (Line2D).
 
-    Notes
-    -----
-
-    .. deprecated:: 2.3.0
-        A deprecation warning is shown if ``ax``, ``color`` or ``marker``
-        are specified as positional arguments. In a future
-        release, these will need to be specified as keyword arguments.
+        .. deprecated:: 2.3.0
+            A deprecation warning is shown if ``ax``, ``color`` or ``marker``
+            are specified as positional arguments. In a future
+            release, these will need to be specified as keyword arguments.
 
     Returns
     -------

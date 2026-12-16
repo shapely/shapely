@@ -36,6 +36,11 @@ def line_interpolate_point(line, distance, normalized=False, **kwargs):
     normalized : bool, default False
         If True, the distance is a fraction of the total
         line length instead of the absolute distance.
+
+        .. deprecated:: 2.1.0
+            A deprecation warning is shown if ``normalized`` is specified as a
+            positional argument. This will need to be specified as a keyword
+            argument in a future release.
     **kwargs
         See :ref:`NumPy ufunc docs <ufuncs.kwargs>` for other keyword arguments.
 
@@ -87,6 +92,11 @@ def line_locate_point(line, other, normalized=False, **kwargs):
     normalized : bool, default False
         If True, the distance is a fraction of the total line length instead of
         the absolute distance.
+
+        .. deprecated:: 2.1.0
+            A deprecation warning is shown if ``normalized`` is specified as a
+            positional argument. This will need to be specified as a keyword
+            argument in a future release.
     **kwargs
         See :ref:`NumPy ufunc docs <ufuncs.kwargs>` for other keyword arguments.
 
@@ -142,16 +152,13 @@ def line_merge(line, directed=False, **kwargs):
         Linear geometry or geometries to merge.
     directed : bool, default False
         Only combine lines if possible without changing point order.
+
+        .. deprecated:: 2.3.0
+            A deprecation warning is shown if ``directed`` is specified as a
+            positional argument. This will need to be specified as a keyword
+            argument in a future release.
     **kwargs
         See :ref:`NumPy ufunc docs <ufuncs.kwargs>` for other keyword arguments.
-
-    Notes
-    -----
-
-    .. deprecated:: 2.3.0
-        A deprecation warning is shown if ``directed`` is specified as a
-        positional argument. This will need to be specified as a keyword
-        argument in a future release.
 
     Examples
     --------

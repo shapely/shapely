@@ -645,18 +645,15 @@ def get_parts(geometry, return_index=False, *, recursive=False):
     return_index : bool, default False
         If True, will return a tuple of ndarrays of (parts, indexes), where
         indexes are the indexes of the original geometries in the source array.
+
+        .. deprecated:: 2.1.0
+            A deprecation warning is shown if ``return_index`` is specified as
+            a positional argument. This will need to be specified as a keyword
+            argument in a future release.
     recursive : bool, default False
         If False, only the top-level parts are extracted.
         If True, nested GeometryCollections and multipart geometries
         are also extracted recursively.
-
-    Notes
-    -----
-
-    .. deprecated:: 2.1.0
-        A deprecation warning is shown if ``return_index`` is specified as
-        a positional argument. This will need to be specified as a keyword
-        argument in a future release.
 
     Returns
     -------
@@ -742,13 +739,10 @@ def get_rings(geometry, return_index=False):
         If True, will return a tuple of ndarrays of (rings, indexes), where
         indexes are the indexes of the original geometries in the source array.
 
-    Notes
-    -----
-
-    .. deprecated:: 2.1.0
-        A deprecation warning is shown if ``return_index`` is specified as
-        a positional argument. This will need to be specified as a keyword
-        argument in a future release.
+        .. deprecated:: 2.1.0
+            A deprecation warning is shown if ``return_index`` is specified as
+            a positional argument. This will need to be specified as a keyword
+            argument in a future release.
 
     Returns
     -------

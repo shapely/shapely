@@ -168,6 +168,11 @@ class LineString(BaseGeometry):
         Corners with a ratio which exceed the limit will be beveled.
 
         The method attempts to preserve the orientation of the input geometry.
+
+        .. deprecated:: 2.1.0
+            A deprecation warning is shown if ``quad_segs``,  ``join_style`` or
+            ``mitre_limit`` are specified as positional arguments. In a future
+            release, these will need to be specified as keyword arguments.
         """
         if mitre_limit == 0.0:
             raise ValueError("Cannot compute offset from zero-length line segment")

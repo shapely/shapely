@@ -181,14 +181,11 @@ def buffer(
     **kwargs
         See :ref:`NumPy ufunc docs <ufuncs.kwargs>` for other keyword arguments.
 
-    Notes
-    -----
-
-    .. deprecated:: 2.1.0
-        A deprecation warning is shown if ``quad_segs``,  ``cap_style``,
-        ``join_style``, ``mitre_limit`` or ``single_sided`` are
-        specified as positional arguments. In a future release, these will
-        need to be specified as keyword arguments.
+        .. deprecated:: 2.1.0
+            A deprecation warning is shown if ``quad_segs``,  ``cap_style``,
+            ``join_style``, ``mitre_limit`` or ``single_sided`` are
+            specified as positional arguments. In a future release, these will
+            need to be specified as keyword arguments.
 
     Examples
     --------
@@ -295,13 +292,10 @@ def offset_curve(
     **kwargs
         See :ref:`NumPy ufunc docs <ufuncs.kwargs>` for other keyword arguments.
 
-    Notes
-    -----
-
-    .. deprecated:: 2.1.0
-        A deprecation warning is shown if ``quad_segs``, ``join_style`` or
-        ``mitre_limit`` are specified as positional arguments. In a future
-        release, these will need to be specified as keyword arguments.
+        .. deprecated:: 2.1.0
+            A deprecation warning is shown if ``quad_segs``, ``join_style`` or
+            ``mitre_limit`` are specified as positional arguments. In a future
+            release, these will need to be specified as keyword arguments.
 
     Examples
     --------
@@ -1100,16 +1094,13 @@ def simplify(geometry, tolerance, preserve_topology=True, **kwargs):
         By default (True), the operation will avoid creating invalid
         geometries (checking for collapses, ring-intersections, etc), but
         this is computationally more expensive.
+
+        .. deprecated:: 2.1.0
+            A deprecation warning is shown if ``preserve_topology`` is specified as
+            a positional argument. This will need to be specified as a keyword
+            argument in a future release.
     **kwargs
         See :ref:`NumPy ufunc docs <ufuncs.kwargs>` for other keyword arguments.
-
-    Notes
-    -----
-
-    .. deprecated:: 2.1.0
-        A deprecation warning is shown if ``preserve_topology`` is specified as
-        a positional argument. This will need to be specified as a keyword
-        argument in a future release.
 
     Examples
     --------
@@ -1324,13 +1315,10 @@ def voronoi_polygons(
     **kwargs
         See :ref:`NumPy ufunc docs <ufuncs.kwargs>` for other keyword arguments.
 
-    Notes
-    -----
-
-    .. deprecated:: 2.1.0
-        A deprecation warning is shown if ``extend_to``, ``only_edges`` or
-        ``ordered`` are specified as positional arguments. In a future
-        release, these will need to be specified as keyword arguments.
+        .. deprecated:: 2.1.0
+            A deprecation warning is shown if ``extend_to``, ``only_edges`` or
+            ``ordered`` are specified as positional arguments. In a future
+            release, these will need to be specified as keyword arguments.
 
     Examples
     --------
