@@ -21,7 +21,5 @@ REPLACE THIS TEXT.
 
 ### Disclosure
 
-- [ ] I have read CONTRIBUTING.md
-- [ ] I confirm that this issue is authored by a human, not an LLM.
-
-<!--  Shapely has a policy against AI-generated contributions: https://github.com/shapely/shapely/blob/main/CONTRIBUTING.md#ai-considerations -->
+- [ ] I have read [CONTRIBUTING.md](https://github.com/shapely/shapely/blob/main/CONTRIBUTING.md).
+- [ ] I confirm that this contribution is primarily authored by a human, not an LLM. This includes the PR description above.
