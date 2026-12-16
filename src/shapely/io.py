@@ -82,15 +82,6 @@ def to_wkt(
     **kwargs
         See :ref:`NumPy ufunc docs <ufuncs.kwargs>` for other keyword arguments.
 
-    Notes
-    -----
-
-    .. deprecated:: 2.3.0
-        A deprecation warning is shown if ``rounding_precision``,  ``trim``,
-        ``output_dimension`` or ``old_3d`` are specified as positional
-        arguments. In a future release, these will need to be specified as
-        keyword arguments.
-
     Examples
     --------
     >>> import shapely
@@ -114,6 +105,12 @@ def to_wkt(
     versions before GEOS 3.12, use::
 
         shapely.to_wkt(geometry, rounding_precision=-1, trim=False, output_dimension=2)
+
+    .. deprecated:: 2.3.0
+        A deprecation warning is shown if ``rounding_precision``,  ``trim``,
+        ``output_dimension`` or ``old_3d`` are specified as positional
+        arguments. In a future release, these will need to be specified as
+        keyword arguments.
 
     """
     if not np.isscalar(rounding_precision):
