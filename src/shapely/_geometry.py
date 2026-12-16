@@ -621,12 +621,13 @@ def get_geometry(geometry, index, **kwargs):
 # shapely 2.0:
 #   get_parts(geometry, return_index=False)
 # shapely 2.1: shows deprecation warning about positional 'return_index'
-#   same signature as 2.0
-# shapely 2.2(?): enforce keyword-only arguments after 'geometry'
-#   get_parts(geometry, *, return_index=False)
+# shapely 2.3: change category of warning to FutureWarning
+#   get_parts(geometry, return_index=False, *, recursive=False):
+# shapely 2.4: enforce keyword-only arguments before 'return_index'
+#   get_parts(geometry, *, return_index=False, recursive=False)
 
 
-@deprecate_positional(["return_index"])
+@deprecate_positional(["return_index"], category=FutureWarning)
 def get_parts(geometry, return_index=False, *, recursive=False):
     """Get parts of each GeometryCollection or Multi* geometry object.
 
@@ -644,18 +645,15 @@ def get_parts(geometry, return_index=False, *, recursive=False):
     return_index : bool, default False
         If True, will return a tuple of ndarrays of (parts, indexes), where
         indexes are the indexes of the original geometries in the source array.
+
+        .. deprecated:: 2.1.0
+            A deprecation warning is shown if ``return_index`` is specified as
+            a positional argument. This will need to be specified as a keyword
+            argument in a future release.
     recursive : bool, default False
         If False, only the top-level parts are extracted.
         If True, nested GeometryCollections and multipart geometries
         are also extracted recursively.
-
-    Notes
-    -----
-
-    .. deprecated:: 2.1.0
-        A deprecation warning is shown if ``return_index`` is specified as
-        a positional argument. This will need to be specified as a keyword
-        argument in a future release.
 
     Returns
     -------
@@ -718,12 +716,12 @@ MultiPoint([(4, 5), (6, 7)])], return_index=True)
 # shapely 2.0:
 #   get_rings(geometry, return_index=False)
 # shapely 2.1: shows deprecation warning about positional 'return_index'
-#   same signature as 2.0
-# shapely 2.2(?): enforce keyword-only arguments after 'geometry'
+# shapely 2.3: change category of warning to FutureWarning
+# shapely 2.4: enforce keyword-only arguments before 'return_index'
 #   get_rings(geometry, *, return_index=False)
 
 
-@deprecate_positional(["return_index"])
+@deprecate_positional(["return_index"], category=FutureWarning)
 def get_rings(geometry, return_index=False):
     """Get rings of Polygon geometry object.
 
@@ -741,13 +739,10 @@ def get_rings(geometry, return_index=False):
         If True, will return a tuple of ndarrays of (rings, indexes), where
         indexes are the indexes of the original geometries in the source array.
 
-    Notes
-    -----
-
-    .. deprecated:: 2.1.0
-        A deprecation warning is shown if ``return_index`` is specified as
-        a positional argument. This will need to be specified as a keyword
-        argument in a future release.
+        .. deprecated:: 2.1.0
+            A deprecation warning is shown if ``return_index`` is specified as
+            a positional argument. This will need to be specified as a keyword
+            argument in a future release.
 
     Returns
     -------
