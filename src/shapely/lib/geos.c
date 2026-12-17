@@ -758,9 +758,9 @@ enum ShapelyErrorCode create_point(GEOSContextHandle_t ctx, double x, double y, 
  * -------
  * GEOSGeometry* on success (owned by caller) or NULL on failure
  */
-GEOSGeometry* force_dims(GEOSContextHandle_t, GEOSGeometry*, unsigned int, double);
+GEOSGeometry* force_dims(GEOSContextHandle_t, const GEOSGeometry*, unsigned int, double);
 
-GEOSGeometry* force_dims_simple(GEOSContextHandle_t ctx, GEOSGeometry* geom, int type,
+GEOSGeometry* force_dims_simple(GEOSContextHandle_t ctx, const GEOSGeometry* geom, int type,
                                 unsigned int dims, double z) {
   unsigned int actual_dims, n, i, j;
   double coord;
@@ -814,7 +814,7 @@ GEOSGeometry* force_dims_simple(GEOSContextHandle_t ctx, GEOSGeometry* geom, int
   }
 }
 
-GEOSGeometry* force_dims_polygon(GEOSContextHandle_t ctx, GEOSGeometry* geom,
+GEOSGeometry* force_dims_polygon(GEOSContextHandle_t ctx, const GEOSGeometry* geom,
                                  unsigned int dims, double z) {
   int i, n;
   const GEOSGeometry *shell, *hole;
@@ -831,7 +831,7 @@ GEOSGeometry* force_dims_polygon(GEOSContextHandle_t ctx, GEOSGeometry* geom,
   if (shell == NULL) {
     return NULL;
   }
-  new_shell = force_dims_simple(ctx, (GEOSGeometry*)shell, 2, dims, z);
+  new_shell = force_dims_simple(ctx, shell, 2, dims, z);
   if (new_shell == NULL) {
     return NULL;
   }
@@ -849,7 +849,7 @@ GEOSGeometry* force_dims_polygon(GEOSContextHandle_t ctx, GEOSGeometry* geom,
       destroy_geom_arr(ctx, new_holes, i - 1);
       goto finish;
     }
-    new_hole = force_dims_simple(ctx, (GEOSGeometry*)hole, 2, dims, z);
+    new_hole = force_dims_simple(ctx, hole, 2, dims, z);
     if (hole == NULL) {
       GEOSGeom_destroy_r(ctx, new_shell);
       destroy_geom_arr(ctx, new_holes, i - 1);
@@ -867,7 +867,7 @@ finish:
   return result;
 }
 
-GEOSGeometry* force_dims_collection(GEOSContextHandle_t ctx, GEOSGeometry* geom, int type,
+GEOSGeometry* force_dims_collection(GEOSContextHandle_t ctx, const GEOSGeometry* geom, int type,
                                     unsigned int dims, double z) {
   int i, n;
   const GEOSGeometry* sub_geom;
@@ -890,7 +890,7 @@ GEOSGeometry* force_dims_collection(GEOSContextHandle_t ctx, GEOSGeometry* geom,
       destroy_geom_arr(ctx, geoms, i - i);
       goto finish;
     }
-    new_sub_geom = force_dims(ctx, (GEOSGeometry*)sub_geom, dims, z);
+    new_sub_geom = force_dims(ctx, sub_geom, dims, z);
     if (new_sub_geom == NULL) {
       destroy_geom_arr(ctx, geoms, i - i);
       goto finish;
@@ -906,7 +906,7 @@ finish:
   return result;
 }
 
-GEOSGeometry* force_dims(GEOSContextHandle_t ctx, GEOSGeometry* geom, unsigned int dims,
+GEOSGeometry* force_dims(GEOSContextHandle_t ctx, const GEOSGeometry* geom, unsigned int dims,
                          double z) {
   int type = GEOSGeomTypeId_r(ctx, geom);
   if ((type == 0) || (type == 1) || (type == 2)) {
@@ -920,11 +920,11 @@ GEOSGeometry* force_dims(GEOSContextHandle_t ctx, GEOSGeometry* geom, unsigned i
   }
 }
 
-GEOSGeometry* PyGEOSForce2D(GEOSContextHandle_t ctx, GEOSGeometry* geom) {
+GEOSGeometry* PyGEOSForce2D(GEOSContextHandle_t ctx, const GEOSGeometry* geom) {
   return force_dims(ctx, geom, 2, 0.0);
 }
 
-GEOSGeometry* PyGEOSForce3D(GEOSContextHandle_t ctx, GEOSGeometry* geom, double z) {
+GEOSGeometry* PyGEOSForce3D(GEOSContextHandle_t ctx, const GEOSGeometry* geom, double z) {
   return force_dims(ctx, geom, 3, z);
 }
 
