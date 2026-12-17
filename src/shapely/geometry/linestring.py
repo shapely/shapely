@@ -135,12 +135,12 @@ class LineString(BaseGeometry):
     # shapely 2.0:
     #   offset_curve(self, distance, quad_segs=16, ...)
     # shapely 2.1: shows deprecation warning about positional 'quad_segs', etc.
-    #   same signature as 2.0
-    # shapely 2.2(?): enforce keyword-only arguments after 'distance'
+    # shapely 2.3: change category of warning to FutureWarning
+    # shapely 2.4: enforce keyword-only arguments before 'quad_segs'
     #   offset_curve(self, distance, *, quad_segs=16, ...)
 
     @deprecate_positional(
-        ["quad_segs", "join_style", "mitre_limit"], category=DeprecationWarning
+        ["quad_segs", "join_style", "mitre_limit"], category=FutureWarning
     )
     def offset_curve(
         self,
@@ -168,6 +168,11 @@ class LineString(BaseGeometry):
         Corners with a ratio which exceed the limit will be beveled.
 
         The method attempts to preserve the orientation of the input geometry.
+
+        .. deprecated:: 2.1.0
+            A deprecation warning is shown if ``quad_segs``,  ``join_style`` or
+            ``mitre_limit`` are specified as positional arguments. In a future
+            release, these will need to be specified as keyword arguments.
         """
         if mitre_limit == 0.0:
             raise ValueError("Cannot compute offset from zero-length line segment")
