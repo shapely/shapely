@@ -5,6 +5,7 @@ init_version/git_version based on NumPy.
 """
 
 import os
+import subprocess
 from textwrap import dedent
 
 
@@ -24,12 +25,6 @@ def init_version():
 
 def git_version(version):
     """Get git-based version information if available."""
-    # Append last commit date and hash to dev version information,
-    # if available
-
-    import os.path
-    import subprocess
-
     git_hash = None
     dirty = False
     try:
