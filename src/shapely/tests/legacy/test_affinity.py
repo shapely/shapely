@@ -306,3 +306,37 @@ class TransformOpsTestCase(unittest.TestCase):
         els = load_wkt("LINESTRING EMPTY")
         self.assertTrue(tls.equals(els))
         assert tls.equals(els)
+
+
+def test_rotate_deprecate_positional():
+    point = Point(0, 0)
+    with pytest.deprecated_call(
+        match="positional argument `origin` for `rotate` is deprecated"
+    ):
+        affinity.rotate(point, 0, "center")
+    with pytest.deprecated_call(
+        match="positional arguments `origin` and `use_radians` "
+        "for `rotate` are deprecated"
+    ):
+        affinity.rotate(point, 0, "center", False)
+
+
+def test_scale_deprecate_positional():
+    point = Point(0, 0)
+    with pytest.deprecated_call(
+        match="positional argument `origin` for `scale` is deprecated"
+    ):
+        affinity.scale(point, 1, 1, 1, "center")
+
+
+def test_skew_deprecate_positional():
+    point = Point(0, 0)
+    with pytest.deprecated_call(
+        match="positional argument `origin` for `skew` is deprecated"
+    ):
+        affinity.skew(point, 0, 0, "center")
+    with pytest.deprecated_call(
+        match="positional arguments `origin` and `use_radians` "
+        "for `skew` are deprecated"
+    ):
+        affinity.skew(point, 0, 0, "center", False)

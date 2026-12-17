@@ -20,11 +20,12 @@ __all__ = [
 #   transform(geometry, transformation, include_z=False)
 # shapely 2.1: shows deprecation warning about positional 'include_z' arg
 #   transform(geometry, transformation, include_z=False, *, interleaved=True)
-# shapely 2.2(?): enforce keyword-only arguments after 'transformation'
+# shapely 2.3: change category of warning to FutureWarning
+# shapely 2.4: enforce keyword-only arguments before 'include_z'
 #   transform(geometry, transformation, *, include_z=False, interleaved=True)
 
 
-@deprecate_positional(["include_z"], category=DeprecationWarning)
+@deprecate_positional(["include_z"], category=FutureWarning)
 def transform(
     geometry,
     transformation,
@@ -61,20 +62,17 @@ def transform(
         the transformation function. Note that this inference
         can be unreliable with empty geometries or NaN coordinates: for a
         guaranteed result, it is recommended to specify ``include_z`` explicitly.
+
+        .. deprecated:: 2.1.0
+            A deprecation warning is shown if ``include_z`` is specified as a
+            positional argument. This will need to be specified as a keyword
+            argument in a future release.
     interleaved : bool, default True
         If set to False, the transformation function should accept 2 or 3 separate
         one-dimensional coordinate arrays as arguments (x, y and optional z) instead
         of a single one. The return value must be a tuple of (x, y and optional z).
 
         .. versionadded:: 2.1.0
-
-    Notes
-    -----
-
-    .. deprecated:: 2.1.0
-        A deprecation warning is shown if ``include_z`` is specified as a
-        positional argument. This will need to be specified as a keyword
-        argument in a future release.
 
     See Also
     --------
@@ -152,7 +150,7 @@ interleaved=False, include_z=True)
         # check the array to yield understandable error messages
         if new_coordinates.ndim != 2:
             if new_coordinates.size == 0:
-                # for empty input or emtpy geometry, ensure proper shape
+                # for empty input or empty geometry, ensure proper shape
                 new_coordinates = np.empty((0, coordinates.shape[1]), dtype=np.float64)
             else:
                 raise ValueError(
@@ -326,11 +324,12 @@ def count_coordinates(geometry):
 #   get_coordinates(geometry, include_z=False, return_index=False)
 # shapely 2.1: shows deprecation warning about positional 'include_z' and 'return_index'
 #   get_coordinates(geometry, include_z=False, return_index=False, *, include_m=False)
-# shapely 2.2(?): enforce keyword-only arguments after 'geometry'
+# shapely 2.3: change category of warning to FutureWarning
+# shapely 2.4: enforce keyword-only arguments before 'include_z'
 #   get_coordinates(geometry, *, include_z=False, include_m=False, return_index=False)
 
 
-@deprecate_positional(["include_z", "return_index"], category=DeprecationWarning)
+@deprecate_positional(["include_z", "return_index"], category=FutureWarning)
 def get_coordinates(geometry, include_z=False, return_index=False, *, include_m=False):
     """Get coordinates from a geometry array as an array of floats.
 
@@ -358,13 +357,10 @@ def get_coordinates(geometry, include_z=False, return_index=False, *, include_m=
         ndarray of integers. For multidimensional arrays, this indexes into the
         flattened array (in C contiguous order).
 
-    Notes
-    -----
-
-    .. deprecated:: 2.1.0
-        A deprecation warning is shown if ``include_z`` or ``return_index`` are
-        specified as positional arguments. In a future release, these will
-        need to be specified as keyword arguments.
+        .. deprecated:: 2.1.0
+            A deprecation warning is shown if ``include_z`` or ``return_index`` are
+            specified as positional arguments. In a future release, these will
+            need to be specified as keyword arguments.
 
     Examples
     --------

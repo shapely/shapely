@@ -228,7 +228,7 @@ static char Ydd_b_dtypes[4] = {NPY_OBJECT, NPY_DOUBLE, NPY_DOUBLE, NPY_BOOL};
  *   static PyObject* PyGEOSPreparedContainsXY_r_Scalar(...)
  *
  * Parameters:
- *   func: Name of the C functtion that performs the GEOS operation
+ *   func: Name of the C function that performs the GEOS operation
  */
 #define DEFINE_Ydd_b(func) \
   static PyObject* Py##func##_Scalar(PyObject* self, PyObject* const* args, Py_ssize_t nargs) { \

@@ -10,7 +10,7 @@ all_non_empty_types = np.array(all_types + all_types_z)[
 ]
 
 
-# TODO add all_types_m and all_types_zm once tranform supports M coordinates
+# TODO add all_types_m and all_types_zm once transform supports M coordinates
 @pytest.mark.parametrize("geom", all_types + all_types_z)
 def test_equality(geom):
     assert geom == geom  # noqa: PLR0124

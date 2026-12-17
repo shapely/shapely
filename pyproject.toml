@@ -77,6 +77,17 @@ build-verbosity = 1
 test-requires = "pytest"
 test-command = "pytest --pyargs shapely.tests"
 
+[tool.codespell]
+skip = "./build,./docs/_build,"
+ignore-words-list = [
+    "Beng",
+    "crasher",
+    "nD",
+    "nin",
+    "olt",
+    "Wel",
+]
+
 [tool.coverage.run]
 source = ["src/shapely"]
 omit = ["src/shapely/tests/*"]
