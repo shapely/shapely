@@ -70,7 +70,7 @@ def coverage_is_valid(geometry, gap_width=0.0, **kwargs):
 
     See Also
     --------
-    coverage_invalid_edges, coverage_simplify
+    coverage_invalid_edges, coverage_clean, coverage_simplify
 
     """
     geometries = np.asarray(geometry)
@@ -115,7 +115,7 @@ def coverage_invalid_edges(geometry, gap_width=0.0, **kwargs):
 
     See Also
     --------
-    coverage_is_valid, coverage_simplify
+    coverage_is_valid, coverage_simplify, coverage_clean
 
     """
     geometries = np.asarray(geometry)
@@ -165,7 +165,7 @@ def coverage_simplify(geometry, tolerance, *, simplify_boundary=True):
 
     See Also
     --------
-    coverage_is_valid, coverage_invalid_edges
+    coverage_is_valid, coverage_invalid_edges, coverage_clean
 
     Examples
     --------
@@ -183,16 +183,26 @@ def coverage_simplify(geometry, tolerance, *, simplify_boundary=True):
     shape = geometries.shape
     geometries = geometries.ravel()
 
+    # missing geometries cannot be part of the collection, so exclude them
+    # from the coverage and restore them at their original position afterwards
+    missing = lib.is_missing(geometries)
+
     # create_collection acts on the inner axis
     collections = lib.create_collection(
         geometries, np.intc(GeometryType.GEOMETRYCOLLECTION)
     )
 
     simplified = lib.coverage_simplify(collections, tolerance, simplify_boundary)
-    parts = get_parts(simplified).reshape(shape)
+    parts = get_parts(simplified)
+    if missing.any():
+        result = np.full(geometries.shape, None, dtype=object)
+        result[~missing] = parts
+    else:
+        result = parts
+    result = result.reshape(shape)
     if scalar:
-        return parts.item()
-    return parts
+        return result.item()
+    return result
 
 
 @requires_geos("3.14.0")
