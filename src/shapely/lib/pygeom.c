@@ -94,6 +94,7 @@ static PyObject* GeometryObject_ToWKT(GeometryObject* obj) {
 #elif !GEOS_SINCE_3_13_0
   // GEOS >= 3.12 and < 3.13
   int dimension = 4;
+  char trim = 1;
 #endif
   // int use_old_3d = 0;  // default is false
 
