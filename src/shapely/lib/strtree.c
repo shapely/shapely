@@ -554,7 +554,7 @@ int query_nearest_distance_callback(const void* item1, const void* item2,
     pairs_size = kv_size(*(params->dist_pairs));
     if (pairs_size > 0 &&
         calc_distance < (kv_A(*(params->dist_pairs), pairs_size - 1)).distance) {
-      kv_pop(*(params->dist_pairs));
+      (void)kv_pop(*(params->dist_pairs));
     }
 
     tree_geom_dist_vec_item_t dist_pair =
