@@ -85,12 +85,15 @@ static PyObject* GeometryObject_ToWKT(GeometryObject* obj) {
   char* wkt;
   PyObject* result;
   GEOSGeometry* geom = obj->ptr;
-  char trim = 1;
   int precision = 3;
-#if GEOS_SINCE_3_12_0
-  int dimension = 4;
-#else
+
+#if !GEOS_SINCE_3_12_0
+  // GEOS < 3.12
   int dimension = 3;
+  char trim = 1;
+#elif !GEOS_SINCE_3_13_0
+  // GEOS >= 3.12 and < 3.13
+  int dimension = 4;
 #endif
   // int use_old_3d = 0;  // default is false
 
