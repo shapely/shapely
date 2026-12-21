@@ -132,6 +132,69 @@ def test_coverage_is_valid_gap_width():
 
 
 @pytest.mark.skipif(shapely.geos_version < (3, 12, 0), reason="requires >= 3.12")
+def test_coverage_is_valid_empty_geoms():
+    """Empty geometries are ignored when validating the coverage."""
+    poly1 = Polygon([(0, 0), (1, 1), (1, 0), (0, 0)])
+    poly2 = Polygon([(0, 0), (1, 1), (0, 1), (0, 0)])
+    poly_empty = Polygon()
+    point_empty = Point()
+
+    # empty geometries get ignored in the coverage validation
+    geoms = [poly_empty, poly1, point_empty, poly2, poly_empty]
+    with ignore_invalid(sys.platform == "darwin"):
+        assert shapely.coverage_is_valid(geoms)
+        result = shapely.coverage_invalid_edges(geoms)
+    expected = np.array([empty_line_string] * 5)
+    assert_geometries_equal(result, expected)
+
+    poly2b = Polygon([(0, 0), (0.5, 0.5), (1, 1), (0, 1), (0, 0)])
+    geoms = [poly_empty, poly1, point_empty, poly2b, poly_empty]
+    with ignore_invalid(sys.platform == "darwin"):
+        assert not shapely.coverage_is_valid(geoms)
+        result = shapely.coverage_invalid_edges(geoms)
+    expected = np.array(
+        [
+            empty_line_string,
+            LineString([(0, 0), (1, 1)]),
+            empty_line_string,
+            LineString([(0, 0), (0.5, 0.5), (1, 1)]),
+            empty_line_string,
+        ]
+    )
+    assert_geometries_equal(result, expected)
+
+
+@pytest.mark.skipif(shapely.geos_version < (3, 12, 0), reason="requires >= 3.12")
+def test_coverage_is_valid_none():
+    """None geometries are ignored when validating the coverage."""
+    poly1 = Polygon([(0, 0), (1, 1), (1, 0), (0, 0)])
+    poly2 = Polygon([(0, 0), (1, 1), (0, 1), (0, 0)])
+    assert shapely.coverage_is_valid([None, poly1, None, poly2, None])
+    result = shapely.coverage_invalid_edges([None, poly1, None, poly2, None])
+    # None geometries should be preserved at their original position
+    expected = np.array([None, empty_line_string, None, empty_line_string, None])
+    assert_geometries_equal(result, expected)
+
+    poly2b = Polygon([(0, 0), (0.5, 0.5), (1, 1), (0, 1), (0, 0)])
+    assert not shapely.coverage_is_valid([None, poly1, None, poly2b, None])
+    result = shapely.coverage_invalid_edges([None, poly1, None, poly2b, None])
+    expected = [
+        None,
+        LineString([(0, 0), (1, 1)]),
+        None,
+        LineString([(0, 0), (0.5, 0.5), (1, 1)]),
+        None,
+    ]
+    assert_geometries_equal(result, expected)
+
+    # only missing values still gives True (treated as empty collection)
+    assert shapely.coverage_is_valid([None, None])
+    actual = shapely.coverage_invalid_edges([None, None])
+    expected = np.array([None, None], dtype=object)
+    assert_geometries_equal(actual, expected)
+
+
+@pytest.mark.skipif(shapely.geos_version < (3, 12, 0), reason="requires >= 3.12")
 def test_coverage_invalid_edges_gufunc():
     poly1 = shapely.from_wkt("POLYGON ((0 10, 10 10, 10 7, 10 3, 10 0, 0 0, 0 10))")
     poly2 = shapely.from_wkt("POLYGON ((10 10, 20 10, 20 0, 10 0, 10 3, 10 7, 10 10))")
@@ -253,6 +316,18 @@ def test_coverage_simplify_array():
     ).all()
 
 
+@pytest.mark.skipif(shapely.geos_version < (3, 12, 0), reason="GEOS < 3.12")
+def test_coverage_simplify_none():
+    """None geometries should be preserved at their original position."""
+    poly1 = shapely.from_wkt("POLYGON ((0 0, 0 5, 5 5, 5 0, 0 0))")
+    poly2 = shapely.from_wkt("POLYGON ((5 0, 10 0, 10 5, 5 5, 5 0))")
+    input = shapely.normalize([None, poly1, None, poly2, None])
+
+    result = shapely.normalize(shapely.coverage_simplify(input, 0.0))
+
+    assert_geometries_equal(result, input)
+
+
 @pytest.mark.skipif(shapely.geos_version >= (3, 12, 0), reason="requires >= 3.12")
 def test_coverage_unsupported_geos():
     geoms = [
@@ -278,6 +353,18 @@ def test_coverage_clean_unsupported_geos():
 
     with pytest.raises(UnsupportedGEOSVersionError):
         shapely.coverage_clean(geoms)
+
+
+@pytest.mark.skipif(shapely.geos_version < (3, 14, 0), reason="requires >= 3.14")
+def test_coverage_clean_none():
+    """None geometries should be preserved at their original position."""
+    poly1 = shapely.from_wkt("POLYGON ((0 0, 0 5, 5 5, 5 0, 0 0))")
+    poly2 = shapely.from_wkt("POLYGON ((5 0, 10 0, 10 5, 5 5, 5 0))")
+    input = shapely.normalize([None, poly1, None, poly2, None])
+
+    result = shapely.normalize(shapely.coverage_clean(input))
+
+    assert_geometries_equal(result, input)
 
 
 @pytest.mark.skipif(shapely.geos_version < (3, 14, 0), reason="requires >= 3.14")
