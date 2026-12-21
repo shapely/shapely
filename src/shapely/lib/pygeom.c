@@ -512,6 +512,6 @@ int init_geom_type(PyObject* m) {
     Py_INCREF(type);
     PyList_SET_ITEM(geom_registry[0], i, type);
   }
-  PyModule_AddObject(m, "registry", geom_registry[0]);
+  PyModule_AddObjectRef(m, "registry", geom_registry[0]);
   return 0;
 }
