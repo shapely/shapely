@@ -15,6 +15,8 @@ project(
   ],
 )
 
+py = import('python').find_installation(pure: false)
+
 ###############################################################
 # C setup
 ###############################################################
@@ -28,27 +30,16 @@ _global_c_args = cc.get_supported_arguments(
 add_project_arguments(_global_c_args, language: 'c')
 
 ###############################################################
-# Python setup
-###############################################################
-
-min_python_version = '3.11'  # keep in sync with [project.requires-python] in pyproject.toml
-
-py = import('python').find_installation(pure: false)
-
-python_version = py.language_version()
-if python_version.version_compare(f'<@min_python_version@')
-  error(f'Minimum supported Python version is @min_python_version@, found @python_version@')
-endif
-
-###############################################################
 # Dynamic version
 ###############################################################
 
 gen_version = files('generate_version.py')
 fs = import('fs')
 if fs.exists('_version.py')
+    # when building from an sdist, _version.py already exists and should be installed
     py.install_sources('_version.py', subdir: 'shapely')
 else
+    # when building directly from the git repo (editable install, pip install ., etc)
     custom_target(
         'write_version_file',
         output: '_version.py',
@@ -58,6 +49,7 @@ else
         install: true,
         install_dir: py.get_install_dir() / 'shapely',
     )
+    # for when making an sdist
     meson.add_dist_script(py, gen_version, '--outfile', '_version.py')
 endif
 
@@ -65,7 +57,7 @@ endif
 # GEOS setup
 ###############################################################
 
-min_geos_version = '3.10'
+min_geos_version = '3.11'
 
 # Previous shapely versions had multiple ways to specify GEOS dependency
 # which are not supported (in principle). This warning can be removed someday.

@@ -12,6 +12,9 @@ os.environ["SPHINX_DOC_BUILD"] = "1"
 # -- Project information -----------------------------------------------------
 
 project = 'Shapely'
+# set a blank author name to suppress the "By Author name not set" in the
+# sphinx_book_theme footer
+author = ''
 copyright = '2011-2026, Sean Gillies and Shapely contributors'
 
 # The full version, including alpha/beta/rc tags.

@@ -95,11 +95,9 @@ class LinearRing(LineString):
                     else:
                         return [float(c) for c in o]
 
-                coordinates = np.array([_coords(o) for o in coordinates])
-                if not np.issubdtype(coordinates.dtype, np.number):
-                    # conversion of coords to 2D array failed, this might be due
-                    # to inconsistent coordinate dimensionality
-                    raise ValueError("Inconsistent coordinate dimensionality")
+                # Defer array conversion so shapely.linearrings can translate
+                # NumPy's error for inconsistent coordinate dimensions.
+                coordinates = [_coords(o) for o in coordinates]
 
         if len(coordinates) == 0:
             # empty geometry

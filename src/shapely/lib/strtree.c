@@ -22,7 +22,7 @@
 /* GEOS function that takes a prepared geometry and a regular geometry
  * and returns bool value */
 
-typedef char FuncGEOS_YpY_b(void* context, const GEOSPreparedGeometry* a,
+typedef char FuncGEOS_YpY_b(GEOSContextHandle_t context, const GEOSPreparedGeometry* a,
                             const GEOSGeometry* b);
 
 /* get predicate function based on ID.  See strtree.py::BinaryPredicate for
@@ -31,31 +31,31 @@ typedef char FuncGEOS_YpY_b(void* context, const GEOSPreparedGeometry* a,
 FuncGEOS_YpY_b* get_predicate_func(int predicate_id) {
   switch (predicate_id) {
     case 1: {  // intersects
-      return (FuncGEOS_YpY_b*)GEOSPreparedIntersects_r;
+      return GEOSPreparedIntersects_r;
     }
     case 2: {  // within
-      return (FuncGEOS_YpY_b*)GEOSPreparedWithin_r;
+      return GEOSPreparedWithin_r;
     }
     case 3: {  // contains
-      return (FuncGEOS_YpY_b*)GEOSPreparedContains_r;
+      return GEOSPreparedContains_r;
     }
     case 4: {  // overlaps
-      return (FuncGEOS_YpY_b*)GEOSPreparedOverlaps_r;
+      return GEOSPreparedOverlaps_r;
     }
     case 5: {  // crosses
-      return (FuncGEOS_YpY_b*)GEOSPreparedCrosses_r;
+      return GEOSPreparedCrosses_r;
     }
     case 6: {  // touches
-      return (FuncGEOS_YpY_b*)GEOSPreparedTouches_r;
+      return GEOSPreparedTouches_r;
     }
     case 7: {  // covers
-      return (FuncGEOS_YpY_b*)GEOSPreparedCovers_r;
+      return GEOSPreparedCovers_r;
     }
     case 8: {  // covered_by
-      return (FuncGEOS_YpY_b*)GEOSPreparedCoveredBy_r;
+      return GEOSPreparedCoveredBy_r;
     }
     case 9: {  // contains_properly
-      return (FuncGEOS_YpY_b*)GEOSPreparedContainsProperly_r;
+      return GEOSPreparedContainsProperly_r;
     }
     default: {  // unknown predicate
       PyErr_SetString(PyExc_ValueError, "Invalid query predicate");
@@ -64,7 +64,8 @@ FuncGEOS_YpY_b* get_predicate_func(int predicate_id) {
   }
 }
 
-static void STRtree_dealloc(STRtreeObject* self) {
+static void STRtree_dealloc(PyObject* obj) {
+  STRtreeObject* self = (STRtreeObject*)obj;
   size_t i;
 
   // free the tree
@@ -231,7 +232,7 @@ void query_callback(void* item, void* user_data) {
  * Returns PGERR_GEOS_EXCEPTION if an error was encountered or PGERR_SUCCESS otherwise
  * */
 
-static char evaluate_predicate(void* context, FuncGEOS_YpY_b* predicate_func,
+static char evaluate_predicate(GEOSContextHandle_t context, FuncGEOS_YpY_b* predicate_func,
                                GEOSGeometry* geom, GEOSPreparedGeometry* prepared_geom,
                                tree_geom_vec_t* in_geoms, tree_geom_vec_t* out_geoms,
                                npy_intp* count) {
@@ -302,7 +303,8 @@ static char evaluate_predicate(void* context, FuncGEOS_YpY_b* predicate_func,
  *
  * */
 
-static PyObject* STRtree_query(STRtreeObject* self, PyObject* args) {
+static PyObject* STRtree_query(PyObject* obj, PyObject* args) {
+  STRtreeObject* self = (STRtreeObject*)obj;
   PyObject* arr;
   PyArrayObject* pg_geoms;
   GeometryObject* pg_geom = NULL;
@@ -588,7 +590,8 @@ int query_nearest_distance_callback(const void* item1, const void* item2,
  * ndarray of shape (2, n) with input indexes, tree indexes
  * */
 
-static PyObject* STRtree_nearest(STRtreeObject* self, PyObject* arr) {
+static PyObject* STRtree_nearest(PyObject* obj, PyObject* arr) {
+  STRtreeObject* self = (STRtreeObject*)obj;
   PyArrayObject* pg_geoms;
   GeometryObject* pg_geom = NULL;
   GEOSGeometry* geom = NULL;
@@ -715,7 +718,8 @@ static PyObject* STRtree_nearest(STRtreeObject* self, PyObject* arr) {
  * tuple of ([arr indexes (shape n), tree indexes (shape n)], distances (shape n))
  * */
 
-static PyObject* STRtree_query_nearest(STRtreeObject* self, PyObject* args) {
+static PyObject* STRtree_query_nearest(PyObject* obj, PyObject* args) {
+  STRtreeObject* self = (STRtreeObject*)obj;
   PyObject* arr;
   double max_distance = 0;   // default of 0 indicates max_distance not set
   int use_max_distance = 0;  // flag for the above
@@ -948,7 +952,8 @@ static PyObject* STRtree_query_nearest(STRtreeObject* self, PyObject* args) {
   return (PyObject*)result;
 }
 
-static PyObject* STRtree_dwithin(STRtreeObject* self, PyObject* args) {
+static PyObject* STRtree_dwithin(PyObject* obj, PyObject* args) {
+  STRtreeObject* self = (STRtreeObject*)obj;
   char ret;
   PyObject* geom_arr;
   PyObject* dist_arr;
@@ -1173,15 +1178,15 @@ static PyMemberDef STRtree_members[] = {
 };
 
 static PyMethodDef STRtree_methods[] = {
-    {"query", (PyCFunction)STRtree_query, METH_VARARGS,
+    {"query", STRtree_query, METH_VARARGS,
      "Queries the index for all items whose extents intersect the given search "
      "geometries, and optionally tests them "
      "against predicate function if provided. "},
-    {"nearest", (PyCFunction)STRtree_nearest, METH_O,
+    {"nearest", STRtree_nearest, METH_O,
      "Queries the index for the nearest item to each of the given search geometries"},
-    {"query_nearest", (PyCFunction)STRtree_query_nearest, METH_VARARGS,
+    {"query_nearest", STRtree_query_nearest, METH_VARARGS,
      "Queries the index for all nearest item(s) to each of the given search geometries"},
-    {"dwithin", (PyCFunction)STRtree_dwithin, METH_VARARGS,
+    {"dwithin", STRtree_dwithin, METH_VARARGS,
      "Queries the index for all item(s) in the tree within given distance of search "
      "geometries"},
     {NULL} /* Sentinel */
@@ -1195,7 +1200,7 @@ PyTypeObject STRtreeType = {
     .tp_itemsize = 0,
     .tp_flags = Py_TPFLAGS_DEFAULT,
     .tp_new = STRtree_new,
-    .tp_dealloc = (destructor)STRtree_dealloc,
+    .tp_dealloc = STRtree_dealloc,
     .tp_members = STRtree_members,
     .tp_methods = STRtree_methods};
 

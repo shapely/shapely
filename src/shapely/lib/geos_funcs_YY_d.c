@@ -100,7 +100,7 @@ static char core_YY_d_operation(GEOSContextHandle_t context, FuncGEOS_YY_d* func
   //  - FrechetDistance sets a GEOS error
   //  - Distance gives 0.0 or Infinity as output
   //  - HausdorffDistance (sometimes?) sets the "invalid value encountered" flag
-  // It is simplest to pre-emptively check for empty inputs and set NaN (which is consistent
+  // It is simplest to preemptively check for empty inputs and set NaN (which is consistent
   // with how other functions handle empty geometry inputs).
   if (GEOSisEmpty_r(context, geom1) || GEOSisEmpty_r(context, geom2)) {
     *result = NPY_NAN;

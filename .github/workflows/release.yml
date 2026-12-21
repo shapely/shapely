@@ -17,6 +17,8 @@ on:
     - cron: '34 2 * * 0'
   workflow_dispatch:
 
+permissions: {}
+
 env:
   GEOS_VERSION: "3.14.1"
 
@@ -24,12 +26,15 @@ jobs:
   build_sdist:
     name: Build sdist
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
 
     steps:
       - name: Checkout source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -56,6 +61,8 @@ jobs:
   build_wheels_linux:
     name: Build ${{ matrix.baseimage }} wheels
     runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
     strategy:
       fail-fast: false
       matrix:
@@ -84,6 +91,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Set up Docker Buildx
         id: buildx
@@ -104,7 +112,7 @@ jobs:
             GEOS_VERSION=${{ env.GEOS_VERSION }}
           push: false
           load: true
-          cache-from: type=gha,scope=${{ matrix.baseimage }}
+          cache-from: ${{ !( startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch') && format('type=gha,scope={0}', matrix.baseimage) || '' }}
           cache-to: type=gha,mode=max,scope=${{ matrix.baseimage }}
         env:
           BUILDKIT_PROGRESS: plain
@@ -114,7 +122,10 @@ jobs:
         shell: bash
 
       - name: Build wheels
-        uses: pypa/cibuildwheel@b9e566a2b284570af229f6c2a33673410d0389a3 # v4.3.4
+        uses: pypa/cibuildwheel@f9b966cfadf4109556cadc5bb39ddb72d0ce664e # v4.3.5
+        # While reviewing dependabot updates, check the Security Scan status at
+        # https://quay.io/repository/pypa/manylinux_2_28_x86_64?tab=tags
+        # and update "basetag" (line 80-ish) if there are critical-level vulnerabilities.
         env:
           CIBW_ARCHS: ${{ matrix.arch }}
           CIBW_BUILD: ${{ matrix.cibw_build }}
@@ -134,6 +145,8 @@ jobs:
   build_wheels_mac_win:
     name: Build ${{ matrix.arch }} wheels on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
     strategy:
       fail-fast: false
       matrix:
@@ -159,12 +172,16 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Cache GEOS build
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
+        with:  # zizmor: ignore[cache-poisoning]  # zizmor does not detect the || condition
           path: ${{ runner.temp }}/geos-${{ env.GEOS_VERSION }}
           key: ${{ matrix.os }}-${{ matrix.arch }}-${{ env.GEOS_VERSION }}-${{ hashFiles('ci/*') }}
+          # disable reading from the cache when releasing to avoid cache poisoning risk
+          # (and in case of workflow_dispatch to be able to test it before the release)
+          lookup-only: ${{ startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch' }}
 
       - name: Add GEOS LICENSE
         run: cp ci/wheelbuilder/LICENSE_GEOS .
@@ -176,7 +193,7 @@ jobs:
         if: ${{ startsWith(matrix.os, 'windows') }}
 
       - name: Activate MSVC
-        uses: TheMrMilchmann/setup-msvc-dev@368ef7d1ee4d1171b31d4a7f67f4d954f903f5a9 # v4.1.0
+        uses: TheMrMilchmann/setup-msvc-dev@b01428496a7be6ea8716337c299ffccc9fadc0c8 # v4.1.1
         with:
           arch: ${{ matrix.msvc_arch }}
           # TODO temporarily pin to older MSVC version to avoid crashes, remove once
@@ -185,7 +202,7 @@ jobs:
         if: ${{ matrix.msvc_arch }}
 
       - name: Build wheels
-        uses: pypa/cibuildwheel@b9e566a2b284570af229f6c2a33673410d0389a3 # v4.3.4
+        uses: pypa/cibuildwheel@f9b966cfadf4109556cadc5bb39ddb72d0ce664e # v4.3.5
         env:
           CIBW_ARCHS: ${{ matrix.arch }}
           CIBW_ENVIRONMENT_MACOS:
@@ -214,6 +231,8 @@ jobs:
     name: Upload nightly wheels
     needs: [build_sdist, build_wheels_linux, build_wheels_mac_win]
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     if: github.repository == 'shapely/shapely' && github.ref == 'refs/heads/main'
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -222,7 +241,7 @@ jobs:
           merge-multiple: true
           path: dist
       - name: Upload wheels to Anaconda Cloud
-        uses: scientific-python/upload-nightly-action@16fa02eacee1655195143de09f03676e60ef2bf5 # 0.6.5
+        uses: scientific-python/upload-nightly-action@5a74a2a4ec19d7ab8b5317c1cdd356c150d92cd0 # 0.6.6
         with:
           artifacts_path: dist
           anaconda_nightly_upload_token: ${{secrets.ANACONDA_ORG_UPLOAD_TOKEN}}
@@ -248,12 +267,12 @@ jobs:
           path: dist
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@efb35369e0ad2afab669f228072c1b0d510eae64 # v3.0.3
-        with:
-          tag_name: ${{ github.ref_name }}
-          draft: true
-          prerelease: false
-          files: dist/*.tar.gz
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            --draft \
+            dist/shapely-*.tar.gz
 
       - name: Upload Release Assets to PyPI
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3

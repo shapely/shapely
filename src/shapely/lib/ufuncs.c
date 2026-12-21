@@ -56,7 +56,8 @@
 /* Define the reducing geoms -> geom functions (Y_Y_reduce) */
 static void* intersection_all_data[1] = {GEOSIntersection_r};
 static void* symmetric_difference_all_data[1] = {GEOSSymDifference_r};
-typedef void* FuncGEOS_YY_Y(void* context, void* a, void* b);
+typedef GEOSGeometry* FuncGEOS_YY_Y(GEOSContextHandle_t context, const GEOSGeometry* a,
+                                    const GEOSGeometry* b);
 static char Y_Y_reduce_dtypes[2] = {NPY_OBJECT, NPY_OBJECT};
 static void Y_Y_reduce_func(char** args, const npy_intp* dimensions, const npy_intp* steps,
                                    void* data) {
@@ -1148,7 +1149,7 @@ static void polygons_func(char** args, const npy_intp* dimensions, const npy_int
       continue;
     }
     geom_type = GEOSGeomTypeId_r(ctx, shell);
-    // Pre-emptively check the geometry type (https://trac.osgeo.org/geos/ticket/1111)
+    // Preemptively check the geometry type (https://trac.osgeo.org/geos/ticket/1111)
     if (geom_type == -1) {
       errstate = PGERR_GEOS_EXCEPTION;
       destroy_geom_arr(ctx, geom_arr, i - 1);
@@ -1170,7 +1171,7 @@ static void polygons_func(char** args, const npy_intp* dimensions, const npy_int
       if (hole == NULL) {
         continue;
       }
-      // Pre-emptively check the geometry type (https://trac.osgeo.org/geos/ticket/1111)
+      // Preemptively check the geometry type (https://trac.osgeo.org/geos/ticket/1111)
       geom_type = GEOSGeomTypeId_r(ctx, hole);
       if (geom_type == -1) {
         errstate = PGERR_GEOS_EXCEPTION;
@@ -1203,7 +1204,7 @@ static void polygons_func(char** args, const npy_intp* dimensions, const npy_int
     geom_arr[i] = GEOSGeom_createPolygon_r(ctx, shell_copy, holes, n_holes);
     if (geom_arr[i] == NULL) {
       // We will have a memory leak now (https://trac.osgeo.org/geos/ticket/1111)
-      // but we have covered all known cases that GEOS would error by pre-emptively
+      // but we have covered all known cases that GEOS would error by preemptively
       // checking if all inputs are linearrings.
       errstate = PGERR_GEOS_EXCEPTION;
       destroy_geom_arr(ctx, geom_arr, i - 1);
@@ -1312,7 +1313,7 @@ static void create_collection_func(char** args, const npy_intp* dimensions, cons
     geom_arr[i] = GEOSGeom_createCollection_r(ctx, type, temp_geoms, n_geoms);
     if (geom_arr[i] == NULL) {
       // We may have a memory leak now (https://trac.osgeo.org/geos/ticket/1111)
-      // but we have covered all known cases that GEOS would error by pre-emptively
+      // but we have covered all known cases that GEOS would error by preemptively
       // checking if all inputs are the correct geometry types.
       errstate = PGERR_GEOS_EXCEPTION;
       destroy_geom_arr(ctx, geom_arr, i - 1);
@@ -1363,7 +1364,6 @@ static void bounds_func(char** args, const npy_intp* dimensions, const npy_intp*
     if (in1 == NULL) { /* no geometry => bbox becomes (nan, nan, nan, nan) */
       *x1 = *y1 = *x2 = *y2 = NPY_NAN;
     } else {
-#if GEOS_SINCE_3_11_0
       if (GEOSisEmpty_r(ctx, in1)) {
         *x1 = *y1 = *x2 = *y2 = NPY_NAN;
       }
@@ -1373,29 +1373,6 @@ static void bounds_func(char** args, const npy_intp* dimensions, const npy_intp*
           goto finish;
         }
       }
-
-#else
-      if (GEOSisEmpty_r(ctx, in1)) {
-        *x1 = *y1 = *x2 = *y2 = NPY_NAN;
-      } else {
-        if (!GEOSGeom_getXMin_r(ctx, in1, x1)) {
-          errstate = PGERR_GEOS_EXCEPTION;
-          goto finish;
-        }
-        if (!GEOSGeom_getYMin_r(ctx, in1, y1)) {
-          errstate = PGERR_GEOS_EXCEPTION;
-          goto finish;
-        }
-        if (!GEOSGeom_getXMax_r(ctx, in1, x2)) {
-          errstate = PGERR_GEOS_EXCEPTION;
-          goto finish;
-        }
-        if (!GEOSGeom_getYMax_r(ctx, in1, y2)) {
-          errstate = PGERR_GEOS_EXCEPTION;
-          goto finish;
-        }
-      }
-#endif
     }
   }
 
@@ -1440,12 +1417,7 @@ static void from_wkb_func(char** args, const npy_intp* dimensions, const npy_int
 
   /* If on_invalid is 3, try to fix invalid geometries */
   if (on_invalid == 3) {
-    #if GEOS_SINCE_3_11_0
-      GEOSWKBReader_setFixStructure_r(ctx, reader, 1);
-    #else
-      PyErr_Format(PyExc_ValueError, "on_invalid='fix' only supported for GEOS >= 3.11");
-      goto finish;
-    #endif
+    GEOSWKBReader_setFixStructure_r(ctx, reader, 1);
   }
 
   for (i = 0; i < n; i++, ip1 += is1, op1 += os1) {
@@ -1543,12 +1515,7 @@ static void from_wkt_func(char** args, const npy_intp* dimensions, const npy_int
 
   /* If on_invalid is 3, try to fix invalid geometries */
   if (on_invalid == 3) {
-    #if GEOS_SINCE_3_11_0
-      GEOSWKTReader_setFixStructure_r(ctx, reader, 1);
-    #else
-      PyErr_Format(PyExc_ValueError, "on_invalid='fix' only supported for GEOS >= 3.11");
-      goto finish;
-    #endif
+    GEOSWKTReader_setFixStructure_r(ctx, reader, 1);
   }
 
   for (i = 0; i < n; i++, ip1 += is1, op1 += os1) {

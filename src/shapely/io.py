@@ -7,7 +7,7 @@ from shapely._enum import ParamEnum
 
 # include ragged array functions here for reference documentation purpose
 from shapely._ragged_array import from_ragged_array, to_ragged_array
-from shapely.decorators import requires_geos
+from shapely.decorators import deprecate_positional
 
 __all__ = [
     "from_geojson",
@@ -30,6 +30,18 @@ DecodingErrorOptions = ParamEnum(
 WKBFlavorOptions = ParamEnum("WKBFlavorOptions", {"extended": 1, "iso": 2})
 
 
+# Note: future plan is to change this signature over a few releases:
+# shapely 2.2:
+#   to_wkt(geometry, rounding_precision=6, trim=True, ...)
+# shapely 2.3: shows deprecation warning about positional 'rounding_precision', etc.
+#   to_wkt(geometry, rounding_precision=6, trim=True, ...)
+# shapely 2.4: change category of warning to FutureWarning
+# shapely 2.5: enforce keyword-only arguments before 'rounding_precision'
+#   to_wkt(geometry, *, rounding_precision=6, trim=True, ...)
+@deprecate_positional(
+    ["rounding_precision", "trim", "output_dimension", "old_3d"],
+    category=DeprecationWarning,
+)
 def to_wkt(
     geometry,
     rounding_precision=6,
@@ -69,6 +81,12 @@ def to_wkt(
         the WKT will be formatted in the style "POINT (10 20 30)".
     **kwargs
         See :ref:`NumPy ufunc docs <ufuncs.kwargs>` for other keyword arguments.
+
+        .. deprecated:: 2.3.0
+            A deprecation warning is shown if ``rounding_precision``,  ``trim``,
+            ``output_dimension`` or ``old_3d`` are specified as positional
+            arguments. In a future release, these will need to be specified as
+            keyword arguments.
 
     Examples
     --------
@@ -116,6 +134,18 @@ def to_wkt(
     )
 
 
+# Note: future plan is to change this signature over a few releases:
+# shapely 2.2:
+#   to_wkb(geometry, hex=False, output_dimension=None, ...)
+# shapely 2.3: shows deprecation warning about positional 'hex', etc.
+#   to_wkb(geometry, hex=False, output_dimension=None, ...)
+# shapely 2.4: change category of warning to FutureWarning
+# shapely 2.5: enforce keyword-only arguments before 'hex'
+#   to_wkb(geometry, *, hex=False, output_dimension=None, ...)
+@deprecate_positional(
+    ["hex", "output_dimension", "byte_order", "include_srid", "flavor"],
+    category=DeprecationWarning,
+)
 def to_wkb(
     geometry,
     hex=False,
@@ -164,6 +194,12 @@ def to_wkb(
         The `from_wkb` function can read both flavors.
     **kwargs
         See :ref:`NumPy ufunc docs <ufuncs.kwargs>` for other keyword arguments.
+
+        .. deprecated:: 2.3.0
+            A deprecation warning is shown if ``hex``,  ``output_dimension``,
+            ``byte_order``, ``include_srid`` or ``flavor`` are
+            specified as positional arguments. In a future release, these will
+            need to be specified as keyword arguments.
 
     Examples
     --------
@@ -289,7 +325,7 @@ def from_wkt(geometry, on_invalid="raise", **kwargs):
           warning.
         - fix: an effort is made to fix invalid input geometries (currently just
           unclosed rings). If this is not possible, they are returned as
-          ``None`` without a warning. Requires GEOS >= 3.11.
+          ``None`` without a warning.
 
           .. versionadded:: 2.1.0
     **kwargs
@@ -333,7 +369,7 @@ def from_wkb(geometry, on_invalid="raise", **kwargs):
           warning.
         - fix: an effort is made to fix invalid input geometries (currently just
           unclosed rings). If this is not possible, they are returned as
-          ``None`` without a warning. Requires GEOS >= 3.11.
+          ``None`` without a warning.
 
           .. versionadded:: 2.1.0
     **kwargs
@@ -358,7 +394,6 @@ def from_wkb(geometry, on_invalid="raise", **kwargs):
     return lib.from_wkb(geometry, invalid_handler, **kwargs)
 
 
-@requires_geos("3.10.1")
 def from_geojson(geometry, on_invalid="raise", **kwargs):
     """Create geometries from GeoJSON representations (strings).
 

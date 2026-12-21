@@ -14,8 +14,8 @@ typedef struct {
   char last_error[1024];
 } ThreadLocalGEOS;
 
-/* This initializes a globally accessible GEOSException object */
-PyObject* geos_exception[1] = {NULL};
+/* This initializes globally accessible GEOSException objects */
+PyObject* geos_exception[2] = {NULL, NULL};
 
 /* Threadlocal GEOS context support */
 PyObject* geos_threadlocal_key = NULL;
@@ -34,9 +34,14 @@ static void threadlocal_geos_destructor(PyObject* capsule) {
 int init_shapely(PyObject* m) {
   PyObject* base_class = PyErr_NewException("shapely.errors.ShapelyError", NULL, NULL);
   PyModule_AddObject(m, "ShapelyError", base_class);
+
   geos_exception[0] =
       PyErr_NewException("shapely.errors.GEOSException", base_class, NULL);
   PyModule_AddObject(m, "GEOSException", geos_exception[0]);
+
+  PyObject* base_class_tuple = Py_BuildValue("(NN)", PyExc_ValueError, geos_exception[0]);
+  geos_exception[1] = PyErr_NewException("shapely.errors._ShapelyValueError", base_class_tuple, NULL);
+  PyModule_AddObject(m, "_ShapelyValueError", geos_exception[1]);
 
   // Create unique key for threadlocal storage (only needs to be done once globally)
   geos_threadlocal_key = PyUnicode_FromString("__shapely_geos_threadlocal__");
@@ -98,37 +103,6 @@ char* init_geos_error_buffer(void) {
   return tl_geos->last_error;
 }
 
-
-/* These functions are used to workaround issues in GeoJSON writer for GEOS 3.10.0:
- * - POINT EMPTY was not handled correctly (we do it ourselves)
- * - MULTIPOINT (EMPTY) resulted in segfault (we check for it and raise)
- */
-
-/* Returns 1 if a multipoint has an empty point, 0 otherwise, 2 on error.
- */
-char multipoint_has_point_empty(GEOSContextHandle_t ctx, GEOSGeometry* geom) {
-  int n, i;
-  char is_empty;
-  const GEOSGeometry* sub_geom;
-
-  n = GEOSGetNumGeometries_r(ctx, geom);
-  if (n == -1) {
-    return 2;
-  }
-  for (i = 0; i < n; i++) {
-    sub_geom = GEOSGetGeometryN_r(ctx, geom, i);
-    if (sub_geom == NULL) {
-      return 2;
-    }
-    is_empty = GEOSisEmpty_r(ctx, sub_geom);
-    if (is_empty != 0) {
-      // If empty encountered, or on exception, return:
-      return is_empty;
-    }
-  }
-  return 0;
-}
-
 /* Returns 1 if geometry is an empty point, 0 otherwise, 2 on error.
  */
 char is_point_empty(GEOSContextHandle_t ctx, GEOSGeometry* geom) {
@@ -137,51 +111,6 @@ char is_point_empty(GEOSContextHandle_t ctx, GEOSGeometry* geom) {
   geom_type = GEOSGeomTypeId_r(ctx, geom);
   if (geom_type == GEOS_POINT) {
     return GEOSisEmpty_r(ctx, geom);
-  } else if (geom_type == -1) {
-    return 2;  // GEOS exception
-  } else {
-    return 0;  // No empty point
-  }
-}
-
-/* Returns 1 if a geometrycollection has an empty point, 0 otherwise, 2 on error.
-Checks recursively (geometrycollections may contain multipoints / geometrycollections)
-*/
-char geometrycollection_has_point_empty(GEOSContextHandle_t ctx, GEOSGeometry* geom) {
-  int n, i;
-  char has_empty;
-  const GEOSGeometry* sub_geom;
-
-  n = GEOSGetNumGeometries_r(ctx, geom);
-  if (n == -1) {
-    return 2;
-  }
-  for (i = 0; i < n; i++) {
-    sub_geom = GEOSGetGeometryN_r(ctx, geom, i);
-    if (sub_geom == NULL) {
-      return 2;
-    }
-    has_empty = has_point_empty(ctx, (GEOSGeometry*)sub_geom);
-    if (has_empty != 0) {
-      // If empty encountered, or on exception, return:
-      return has_empty;
-    }
-  }
-  return 0;
-}
-
-/* Returns 1 if geometry is / has an empty point, 0 otherwise, 2 on error.
- */
-char has_point_empty(GEOSContextHandle_t ctx, GEOSGeometry* geom) {
-  int geom_type;
-
-  geom_type = GEOSGeomTypeId_r(ctx, geom);
-  if (geom_type == GEOS_POINT) {
-    return GEOSisEmpty_r(ctx, geom);
-  } else if (geom_type == GEOS_MULTIPOINT) {
-    return multipoint_has_point_empty(ctx, geom);
-  } else if (geom_type == GEOS_GEOMETRYCOLLECTION) {
-    return geometrycollection_has_point_empty(ctx, geom);
   } else if (geom_type == -1) {
     return 2;  // GEOS exception
   } else {
@@ -615,12 +544,7 @@ int get_bounds(GEOSContextHandle_t ctx, GEOSGeometry* geom, double* xmin, double
     return 1;
   }
 
-  // use min / max coordinates
-  if (!(GEOSGeom_getXMin_r(ctx, geom, xmin) && GEOSGeom_getYMin_r(ctx, geom, ymin) &&
-        GEOSGeom_getXMax_r(ctx, geom, xmax) && GEOSGeom_getYMax_r(ctx, geom, ymax))) {
-    return 0;
-  }
-
+  retval = GEOSGeom_getExtent_r(ctx, geom, xmin, ymin, xmax, ymax);
   return retval;
 }
 
@@ -834,9 +758,9 @@ enum ShapelyErrorCode create_point(GEOSContextHandle_t ctx, double x, double y, 
  * -------
  * GEOSGeometry* on success (owned by caller) or NULL on failure
  */
-GEOSGeometry* force_dims(GEOSContextHandle_t, GEOSGeometry*, unsigned int, double);
+GEOSGeometry* force_dims(GEOSContextHandle_t, const GEOSGeometry*, unsigned int, double);
 
-GEOSGeometry* force_dims_simple(GEOSContextHandle_t ctx, GEOSGeometry* geom, int type,
+GEOSGeometry* force_dims_simple(GEOSContextHandle_t ctx, const GEOSGeometry* geom, int type,
                                 unsigned int dims, double z) {
   unsigned int actual_dims, n, i, j;
   double coord;
@@ -890,7 +814,7 @@ GEOSGeometry* force_dims_simple(GEOSContextHandle_t ctx, GEOSGeometry* geom, int
   }
 }
 
-GEOSGeometry* force_dims_polygon(GEOSContextHandle_t ctx, GEOSGeometry* geom,
+GEOSGeometry* force_dims_polygon(GEOSContextHandle_t ctx, const GEOSGeometry* geom,
                                  unsigned int dims, double z) {
   int i, n;
   const GEOSGeometry *shell, *hole;
@@ -907,7 +831,7 @@ GEOSGeometry* force_dims_polygon(GEOSContextHandle_t ctx, GEOSGeometry* geom,
   if (shell == NULL) {
     return NULL;
   }
-  new_shell = force_dims_simple(ctx, (GEOSGeometry*)shell, 2, dims, z);
+  new_shell = force_dims_simple(ctx, shell, 2, dims, z);
   if (new_shell == NULL) {
     return NULL;
   }
@@ -925,7 +849,7 @@ GEOSGeometry* force_dims_polygon(GEOSContextHandle_t ctx, GEOSGeometry* geom,
       destroy_geom_arr(ctx, new_holes, i - 1);
       goto finish;
     }
-    new_hole = force_dims_simple(ctx, (GEOSGeometry*)hole, 2, dims, z);
+    new_hole = force_dims_simple(ctx, hole, 2, dims, z);
     if (hole == NULL) {
       GEOSGeom_destroy_r(ctx, new_shell);
       destroy_geom_arr(ctx, new_holes, i - 1);
@@ -943,7 +867,7 @@ finish:
   return result;
 }
 
-GEOSGeometry* force_dims_collection(GEOSContextHandle_t ctx, GEOSGeometry* geom, int type,
+GEOSGeometry* force_dims_collection(GEOSContextHandle_t ctx, const GEOSGeometry* geom, int type,
                                     unsigned int dims, double z) {
   int i, n;
   const GEOSGeometry* sub_geom;
@@ -966,7 +890,7 @@ GEOSGeometry* force_dims_collection(GEOSContextHandle_t ctx, GEOSGeometry* geom,
       destroy_geom_arr(ctx, geoms, i - i);
       goto finish;
     }
-    new_sub_geom = force_dims(ctx, (GEOSGeometry*)sub_geom, dims, z);
+    new_sub_geom = force_dims(ctx, sub_geom, dims, z);
     if (new_sub_geom == NULL) {
       destroy_geom_arr(ctx, geoms, i - i);
       goto finish;
@@ -982,7 +906,7 @@ finish:
   return result;
 }
 
-GEOSGeometry* force_dims(GEOSContextHandle_t ctx, GEOSGeometry* geom, unsigned int dims,
+GEOSGeometry* force_dims(GEOSContextHandle_t ctx, const GEOSGeometry* geom, unsigned int dims,
                          double z) {
   int type = GEOSGeomTypeId_r(ctx, geom);
   if ((type == 0) || (type == 1) || (type == 2)) {
@@ -996,11 +920,11 @@ GEOSGeometry* force_dims(GEOSContextHandle_t ctx, GEOSGeometry* geom, unsigned i
   }
 }
 
-GEOSGeometry* PyGEOSForce2D(GEOSContextHandle_t ctx, GEOSGeometry* geom) {
+GEOSGeometry* PyGEOSForce2D(GEOSContextHandle_t ctx, const GEOSGeometry* geom) {
   return force_dims(ctx, geom, 2, 0.0);
 }
 
-GEOSGeometry* PyGEOSForce3D(GEOSContextHandle_t ctx, GEOSGeometry* geom, double z) {
+GEOSGeometry* PyGEOSForce3D(GEOSContextHandle_t ctx, const GEOSGeometry* geom, double z) {
   return force_dims(ctx, geom, 3, z);
 }
 

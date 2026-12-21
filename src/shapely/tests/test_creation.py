@@ -16,7 +16,10 @@ from shapely import (
     MultiPoint,
     MultiPolygon,
     Polygon,
+    linearrings,
+    linestrings,
 )
+from shapely.errors import InconsistentDimensionsError
 from shapely.testing import assert_geometries_equal
 from shapely.tests.common import (
     empty_polygon,
@@ -60,18 +63,15 @@ def test_points_invalid_ndim():
 
 
 @pytest.mark.skipif(
-    shapely.geos_version[:2] not in {(3, 10), (3, 11), (3, 12)},
-    reason="GEOS not in 3.10, 3.11, 3.12",
+    shapely.geos_version[:2] not in {(3, 11), (3, 12)},
+    reason="GEOS not in 3.11, 3.12",
 )
 def test_points_nan_all_nan_becomes_empty():
     actual = shapely.points(np.nan, np.nan)
     assert actual.wkt == "POINT EMPTY"
 
 
-@pytest.mark.skipif(
-    shapely.geos_version[:2] not in {(3, 10), (3, 11)},
-    reason="GEOS not in 3.10, 3.11",
-)
+@pytest.mark.skipif(shapely.geos_version[:2] != (3, 11), reason="GEOS != 3.11")
 def test_points_nan_3D_all_nan_becomes_empty_2D():
     actual = shapely.points(np.nan, np.nan, np.nan)
     assert actual.wkt == "POINT EMPTY"
@@ -155,6 +155,13 @@ def test_linestrings_from_coords():
     )
 
 
+@pytest.mark.parametrize("constructor", [linestrings, linearrings])
+def test_inconsistent_coordinate_dimensions(constructor):
+    with pytest.raises(InconsistentDimensionsError) as exc:
+        constructor([(0, 0), (1, 1, 1), (2, 0)])
+    assert type(exc.value.__cause__) is ValueError
+
+
 def test_linestrings_from_xy():
     actual = shapely.linestrings([0, 1], [2, 3])
     assert_geometries_equal(actual, LineString([(0, 2), (1, 3)]))
@@ -214,7 +221,7 @@ def test_linestrings_invalid_shape_scalar():
     ],
 )
 def test_linestrings_invalid_shape(shape):
-    with pytest.raises(shapely.GEOSException):
+    with pytest.raises(ValueError):
         shapely.linestrings(np.ones(shape))
 
 
@@ -272,7 +279,7 @@ def test_linestrings_handle_nan_skip(coords):
 
 
 def test_linestrings_handle_nan_skip_invalid():
-    with pytest.raises(shapely.GEOSException):
+    with pytest.raises(ValueError):
         shapely.linestrings([[0, 1], [2, float("nan")]], handle_nan="skip")
 
 
@@ -362,7 +369,7 @@ def test_linearrings_invalid_ndim():
 
 def test_linearrings_all_nan():
     coords = np.full((4, 2), np.nan)
-    with pytest.raises(shapely.GEOSException):
+    with pytest.raises(ValueError):
         shapely.linearrings(coords)
 
 

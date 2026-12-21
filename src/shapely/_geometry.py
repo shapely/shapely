@@ -8,6 +8,7 @@ from shapely.decorators import (
     deprecate_positional,
     requires_geos,
 )
+from shapely.geometry.base import BaseMultipartGeometry
 
 __all__ = [
     "GeometryType",
@@ -599,7 +600,7 @@ def get_geometry(geometry, index, **kwargs):
     Examples
     --------
     >>> import shapely
-    >>> from shapely import Point, MultiPoint
+    >>> from shapely import Point, MultiPoint , GeometryCollection
     >>> multipoint = MultiPoint([(0, 0), (1, 1), (2, 2), (3, 3)])
     >>> shapely.get_geometry(multipoint, 1)
     <POINT (1 1)>
@@ -620,22 +621,22 @@ def get_geometry(geometry, index, **kwargs):
 # shapely 2.0:
 #   get_parts(geometry, return_index=False)
 # shapely 2.1: shows deprecation warning about positional 'return_index'
-#   same signature as 2.0
-# shapely 2.2(?): enforce keyword-only arguments after 'geometry'
-#   get_parts(geometry, *, return_index=False)
+# shapely 2.3: change category of warning to FutureWarning
+#   get_parts(geometry, return_index=False, *, recursive=False):
+# shapely 2.4: enforce keyword-only arguments before 'return_index'
+#   get_parts(geometry, *, return_index=False, recursive=False)
 
 
-@deprecate_positional(["return_index"])
-def get_parts(geometry, return_index=False):
+@deprecate_positional(["return_index"], category=FutureWarning)
+def get_parts(geometry, return_index=False, *, recursive=False):
     """Get parts of each GeometryCollection or Multi* geometry object.
 
     A copy of each geometry in the GeometryCollection or Multi* geometry object
     is returned.
 
-    Note: This does not return the individual parts of Multi* geometry objects
-    in a GeometryCollection. You may need to call this function multiple times
-    to return individual parts of Multi* geometry objects in a
-    GeometryCollection.
+    Note: By default, only direct parts are extracted, so nested geometries
+    may require multiple calls. With recursive=True, parts of nested
+    GeometryCollections and multipart geometries are extracted in a single call.
 
     Parameters
     ----------
@@ -645,13 +646,14 @@ def get_parts(geometry, return_index=False):
         If True, will return a tuple of ndarrays of (parts, indexes), where
         indexes are the indexes of the original geometries in the source array.
 
-    Notes
-    -----
-
-    .. deprecated:: 2.1.0
-        A deprecation warning is shown if ``return_index`` is specified as
-        a positional argument. This will need to be specified as a keyword
-        argument in a future release.
+        .. deprecated:: 2.1.0
+            A deprecation warning is shown if ``return_index`` is specified as
+            a positional argument. This will need to be specified as a keyword
+            argument in a future release.
+    recursive : bool, default False
+        If False, only the top-level parts are extracted.
+        If True, nested GeometryCollections and multipart geometries
+        are also extracted recursively.
 
     Returns
     -------
@@ -664,7 +666,7 @@ def get_parts(geometry, return_index=False):
     Examples
     --------
     >>> import shapely
-    >>> from shapely import MultiPoint
+    >>> from shapely import GeometryCollection, MultiPoint, Point
     >>> shapely.get_parts(MultiPoint([(0, 1), (2, 3)])).tolist()
     [<POINT (0 1)>, <POINT (2 3)>]
     >>> parts, index = shapely.get_parts([MultiPoint([(0, 1)]), \
@@ -673,6 +675,14 @@ MultiPoint([(4, 5), (6, 7)])], return_index=True)
     [<POINT (0 1)>, <POINT (4 5)>, <POINT (6 7)>]
     >>> index.tolist()
     [0, 1, 1]
+    >>> gc = GeometryCollection([MultiPoint([(0, 1), (2, 3)]), Point(2, 2)])
+    >>> shapely.get_parts(gc).tolist()
+    [<MULTIPOINT ((0 1), (2 3))>, <POINT (2 2)>]
+    >>> parts, indexes = shapely.get_parts(gc, recursive=True, return_index=True)
+    >>> parts.tolist()
+    [<POINT (0 1)>, <POINT (2 3)>, <POINT (2 2)>]
+    >>> indexes.tolist()
+    [0, 0, 0]
 
     """
     geometry = np.asarray(geometry, dtype=np.object_)
@@ -680,23 +690,38 @@ MultiPoint([(4, 5), (6, 7)])], return_index=True)
 
     if geometry.ndim != 1:
         raise ValueError("Array should be one dimensional")
+    parts, index = _geometry_helpers.get_parts(geometry)
+    if recursive:
+        final_parts = []
+        final_indexes = []
+        for part, original_index in zip(parts, index, strict=True):
+            if isinstance(part, BaseMultipartGeometry):
+                subparts = get_parts(part, recursive=True)
+                final_parts.extend(subparts)
+                final_indexes.extend([original_index] * len(subparts))
+            else:
+                final_parts.append(part)
+                final_indexes.append(original_index)
+
+        parts = np.asarray(final_parts, dtype=np.object_)
+        index = np.asarray(final_indexes, dtype=np.intp)
 
     if return_index:
-        return _geometry_helpers.get_parts(geometry)
-
-    return _geometry_helpers.get_parts(geometry)[0]
+        return parts, index
+    else:
+        return parts
 
 
 # Note: future plan is to change this signature over a few releases:
 # shapely 2.0:
 #   get_rings(geometry, return_index=False)
 # shapely 2.1: shows deprecation warning about positional 'return_index'
-#   same signature as 2.0
-# shapely 2.2(?): enforce keyword-only arguments after 'geometry'
+# shapely 2.3: change category of warning to FutureWarning
+# shapely 2.4: enforce keyword-only arguments before 'return_index'
 #   get_rings(geometry, *, return_index=False)
 
 
-@deprecate_positional(["return_index"])
+@deprecate_positional(["return_index"], category=FutureWarning)
 def get_rings(geometry, return_index=False):
     """Get rings of Polygon geometry object.
 
@@ -714,13 +739,10 @@ def get_rings(geometry, return_index=False):
         If True, will return a tuple of ndarrays of (rings, indexes), where
         indexes are the indexes of the original geometries in the source array.
 
-    Notes
-    -----
-
-    .. deprecated:: 2.1.0
-        A deprecation warning is shown if ``return_index`` is specified as
-        a positional argument. This will need to be specified as a keyword
-        argument in a future release.
+        .. deprecated:: 2.1.0
+            A deprecation warning is shown if ``return_index`` is specified as
+            a positional argument. This will need to be specified as a keyword
+            argument in a future release.
 
     Returns
     -------
