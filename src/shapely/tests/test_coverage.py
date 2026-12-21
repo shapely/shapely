@@ -141,15 +141,17 @@ def test_coverage_is_valid_empty_geoms():
 
     # empty geometries get ignored in the coverage validation
     geoms = [poly_empty, poly1, point_empty, poly2, poly_empty]
-    assert shapely.coverage_is_valid(geoms)
-    result = shapely.coverage_invalid_edges(geoms)
+    with ignore_invalid(sys.platform == "darwin"):
+        assert shapely.coverage_is_valid(geoms)
+        result = shapely.coverage_invalid_edges(geoms)
     expected = np.array([empty_line_string] * 5)
     assert_geometries_equal(result, expected)
 
     poly2b = Polygon([(0, 0), (0.5, 0.5), (1, 1), (0, 1), (0, 0)])
     geoms = [poly_empty, poly1, point_empty, poly2b, poly_empty]
-    assert not shapely.coverage_is_valid(geoms)
-    result = shapely.coverage_invalid_edges(geoms)
+    with ignore_invalid(sys.platform == "darwin"):
+        assert not shapely.coverage_is_valid(geoms)
+        result = shapely.coverage_invalid_edges(geoms)
     expected = np.array(
         [
             empty_line_string,
