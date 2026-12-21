@@ -33,19 +33,23 @@ static void threadlocal_geos_destructor(PyObject* capsule) {
 
 int init_shapely(PyObject* m) {
   PyObject* base_class = PyErr_NewException("shapely.errors.ShapelyError", NULL, NULL);
-  PyModule_AddObject(m, "ShapelyError", base_class);
+  PyModule_AddObjectRef(m, "ShapelyError", base_class);
 
   geos_exception[0] =
       PyErr_NewException("shapely.errors.GEOSException", base_class, NULL);
-  PyModule_AddObject(m, "GEOSException", geos_exception[0]);
+  Py_DECREF(base_class);
+  // Use PyModule_AddObjectRef instead of PyModule_AddObject to not steal the reference
+  // of the exception object in the C global
+  PyModule_AddObjectRef(m, "GEOSException", geos_exception[0]);
 
-  PyObject* base_class_tuple = Py_BuildValue("(NN)", PyExc_ValueError, geos_exception[0]);
+  PyObject* base_class_tuple = Py_BuildValue("(OO)", PyExc_ValueError, geos_exception[0]);
   geos_exception[1] = PyErr_NewExceptionWithDoc(
       "shapely.lib._ShapelyValueError",
       "ValueError subclass that also inherits from GEOSException for backward "
       "compatibility. Never use this class directly, but treat as a normal ValueError.",
       base_class_tuple, NULL);
-  PyModule_AddObject(m, "_ShapelyValueError", geos_exception[1]);
+  Py_DECREF(base_class_tuple);
+  PyModule_AddObjectRef(m, "_ShapelyValueError", geos_exception[1]);
 
   // Create unique key for threadlocal storage (only needs to be done once globally)
   geos_threadlocal_key = PyUnicode_FromString("__shapely_geos_threadlocal__");
