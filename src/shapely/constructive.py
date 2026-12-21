@@ -125,14 +125,14 @@ MultiLineString, MultiPoint, Point, Polygon
 # shapely 2.0:
 #   buffer(geometry, distance, quad_segs=8, ...)
 # shapely 2.1: shows deprecation warning about positional 'quad_segs', etc.
-#   same signature as 2.0
-# shapely 2.2(?): enforce keyword-only arguments after 'distance'
+# shapely 2.3: change category of warning to FutureWarning
+# shapely 2.4: enforce keyword-only arguments before 'quad_segs'
 #   buffer(geometry, distance, *, quad_segs=8, ...)
 
 
 @deprecate_positional(
     ["quad_segs", "cap_style", "join_style", "mitre_limit", "single_sided"],
-    category=DeprecationWarning,
+    category=FutureWarning,
 )
 def buffer(
     geometry,
@@ -181,14 +181,11 @@ def buffer(
     **kwargs
         See :ref:`NumPy ufunc docs <ufuncs.kwargs>` for other keyword arguments.
 
-    Notes
-    -----
-
-    .. deprecated:: 2.1.0
-        A deprecation warning is shown if ``quad_segs``,  ``cap_style``,
-        ``join_style``, ``mitre_limit`` or ``single_sided`` are
-        specified as positional arguments. In a future release, these will
-        need to be specified as keyword arguments.
+        .. deprecated:: 2.1.0
+            A deprecation warning is shown if ``quad_segs``,  ``cap_style``,
+            ``join_style``, ``mitre_limit`` or ``single_sided`` are
+            specified as positional arguments. In a future release, these will
+            need to be specified as keyword arguments.
 
     Examples
     --------
@@ -255,13 +252,13 @@ def buffer(
 # shapely 2.0:
 #   offset_curve(geometry, distance, quad_segs=8, ...)
 # shapely 2.1: shows deprecation warning about positional 'quad_segs', etc.
-#   same signature as 2.0
-# shapely 2.2(?): enforce keyword-only arguments after 'distance'
+# shapely 2.3: change category of warning to FutureWarning
+# shapely 2.4: enforce keyword-only arguments before 'quad_segs'
 #   offset_curve(geometry, distance, *, quad_segs=8, ...)
 
 
 @deprecate_positional(
-    ["quad_segs", "join_style", "mitre_limit"], category=DeprecationWarning
+    ["quad_segs", "join_style", "mitre_limit"], category=FutureWarning
 )
 def offset_curve(
     geometry, distance, quad_segs=8, join_style="round", mitre_limit=5.0, **kwargs
@@ -295,13 +292,10 @@ def offset_curve(
     **kwargs
         See :ref:`NumPy ufunc docs <ufuncs.kwargs>` for other keyword arguments.
 
-    Notes
-    -----
-
-    .. deprecated:: 2.1.0
-        A deprecation warning is shown if ``quad_segs``, ``join_style`` or
-        ``mitre_limit`` are specified as positional arguments. In a future
-        release, these will need to be specified as keyword arguments.
+        .. deprecated:: 2.1.0
+            A deprecation warning is shown if ``quad_segs``, ``join_style`` or
+            ``mitre_limit`` are specified as positional arguments. In a future
+            release, these will need to be specified as keyword arguments.
 
     Examples
     --------
@@ -1078,12 +1072,12 @@ def segmentize(geometry, max_segment_length, **kwargs):
 # shapely 2.0:
 #   simplify(geometry, tolerance, preserve_topology=True, **kwargs)
 # shapely 2.1: shows deprecation warning about positional 'preserve_topology'
-#   same signature as 2.0
-# shapely 2.2(?): enforce keyword-only arguments after 'tolerance'
+# shapely 2.3: change category of warning to FutureWarning
+# shapely 2.4: enforce keyword-only arguments before 'preserve_topology'
 #   simplify(geometry, tolerance, *, preserve_topology=True, **kwargs)
 
 
-@deprecate_positional(["preserve_topology"], category=DeprecationWarning)
+@deprecate_positional(["preserve_topology"], category=FutureWarning)
 def simplify(geometry, tolerance, preserve_topology=True, **kwargs):
     """Return a simplified version of an input geometry.
 
@@ -1100,16 +1094,13 @@ def simplify(geometry, tolerance, preserve_topology=True, **kwargs):
         By default (True), the operation will avoid creating invalid
         geometries (checking for collapses, ring-intersections, etc), but
         this is computationally more expensive.
+
+        .. deprecated:: 2.1.0
+            A deprecation warning is shown if ``preserve_topology`` is specified as
+            a positional argument. This will need to be specified as a keyword
+            argument in a future release.
     **kwargs
         See :ref:`NumPy ufunc docs <ufuncs.kwargs>` for other keyword arguments.
-
-    Notes
-    -----
-
-    .. deprecated:: 2.1.0
-        A deprecation warning is shown if ``preserve_topology`` is specified as
-        a positional argument. This will need to be specified as a keyword
-        argument in a future release.
 
     Examples
     --------
@@ -1288,14 +1279,12 @@ def split(geometry, splitter, **kwargs):
 # shapely 2.0:
 #   voronoi_polygons(geometry, tolerance=0.0, extend_to=None, ...)
 # shapely 2.1: shows deprecation warning about positional 'extend_to'
-#   same signature as 2.0
-# shapely 2.2(?): enforce keyword-only arguments after 'tolerance'
-#   voronoi_polygons(geometry, tolerance=0.0, extend_to=None, ...)
+# shapely 2.3: change category of warning to FutureWarning
+# shapely 2.4: enforce keyword-only arguments before 'extend_to'
+#   voronoi_polygons(geometry, tolerance=0.0, *, extend_to=None, ...)
 
 
-@deprecate_positional(
-    ["extend_to", "only_edges", "ordered"], category=DeprecationWarning
-)
+@deprecate_positional(["extend_to", "only_edges", "ordered"], category=FutureWarning)
 def voronoi_polygons(
     geometry, tolerance=0.0, extend_to=None, only_edges=False, ordered=False, **kwargs
 ):
@@ -1326,13 +1315,10 @@ def voronoi_polygons(
     **kwargs
         See :ref:`NumPy ufunc docs <ufuncs.kwargs>` for other keyword arguments.
 
-    Notes
-    -----
-
-    .. deprecated:: 2.1.0
-        A deprecation warning is shown if ``extend_to``, ``only_edges`` or
-        ``ordered`` are specified as positional arguments. In a future
-        release, these will need to be specified as keyword arguments.
+        .. deprecated:: 2.1.0
+            A deprecation warning is shown if ``extend_to``, ``only_edges`` or
+            ``ordered`` are specified as positional arguments. In a future
+            release, these will need to be specified as keyword arguments.
 
     Examples
     --------

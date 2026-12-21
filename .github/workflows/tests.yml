@@ -2,10 +2,14 @@ name: Tests
 
 on: [push, pull_request]
 
+permissions: {}
+
 jobs:
   test:
     name: ${{ matrix.os }} Py${{ matrix.python }} GEOS ${{ matrix.geos }}
     runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
     defaults:
       run:
         shell: bash
@@ -38,16 +42,17 @@ jobs:
           - python: "3.15"
             geos: 3.15.0
             numpy: 2.5.3
-          # free threaded Python (no numpy version to indicate installing nightly cython and numpy)
+          # free threaded Python
           - os: ubuntu-22.04  # keep distinct from ubuntu-latest
             python: "3.14t"
             geos: 3.13.1
+            numpy: 2.5.3
           # apple x86_64 (Intel)
           - os: macos-15-intel
             python: "3.14"
             geos: 3.14.1
             numpy: 2.3.5
-          # dev
+          # dev (no numpy version to indicate installing nightly cython and numpy)
           - python: "3.14"
             geos: main
             extra_pytest_args: "-W error"  # error on warnings
@@ -66,6 +71,8 @@ jobs:
 
       - name: Checkout Shapely
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Checkout GEOS (main)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -73,6 +80,7 @@ jobs:
           repository: libgeos/geos
           ref: main
           path: ${{ env.GEOS_BUILD }}
+          persist-credentials: false
         if: ${{ matrix.geos == 'main' }}
 
       - name: Put the latest commit hash in the cache token for GEOS main
@@ -96,7 +104,7 @@ jobs:
             ${{ github.workspace }}/geosinstall
 
       - name: Activate MSVC
-        uses: TheMrMilchmann/setup-msvc-dev@368ef7d1ee4d1171b31d4a7f67f4d954f903f5a9 # v4.1.0
+        uses: TheMrMilchmann/setup-msvc-dev@b01428496a7be6ea8716337c299ffccc9fadc0c8 # v4.1.1
         if: ${{ startsWith(matrix.os, 'windows') }}
         with:
           arch: x64
@@ -132,20 +140,20 @@ jobs:
 
       - name: Set environment variables (Linux)
         if: ${{ startsWith(matrix.os, 'ubuntu') }}
-        run: echo "LD_LIBRARY_PATH=${{ env.GEOS_INSTALL }}/lib" >> $GITHUB_ENV
+        run: echo "LD_LIBRARY_PATH=${GEOS_INSTALL}/lib" >> $GITHUB_ENV
 
       - name: Set environment variables (Windows)
         if: ${{ startsWith(matrix.os, 'windows') }}
-        run: echo "GEOS_LIBDIR=${{ env.GEOS_INSTALL }}/bin" >> $GITHUB_ENV
+        run: echo "GEOS_LIBDIR=${GEOS_INSTALL}/bin" >> $GITHUB_ENV
 
       - name: Set environment variables (macOS)
         if: ${{ startsWith(matrix.os, 'macos') }}
-        run: echo "LDFLAGS=-Wl,-rpath,${{ env.GEOS_INSTALL }}/lib" >> $GITHUB_ENV
+        run: echo "LDFLAGS=-Wl,-rpath,${GEOS_INSTALL}/lib" >> $GITHUB_ENV
 
       - name: Build and install Shapely
         run: >
           pip install --verbose --no-build-isolation
-          -Csetup-args="-Dcmake_prefix_path=${{ env.GEOS_INSTALL }}"
+          -Csetup-args="-Dcmake_prefix_path=${GEOS_INSTALL}"
           -Ccompile-args="--verbose"
           --editable .
 

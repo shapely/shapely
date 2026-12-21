@@ -185,6 +185,14 @@ def test_line_merge_directed():
     assert_geometries_equal(result, lines)
 
 
+def test_line_merge_deprecate_positional():
+    lines = MultiLineString([[(0, 0), (1, 0)], [(0, 0), (3, 0)]])
+    with pytest.deprecated_call(
+        match="positional argument `directed` for `line_merge` is deprecated"
+    ):
+        shapely.line_merge(lines, True)
+
+
 def test_shared_paths_linestring():
     g1 = shapely.linestrings([(0, 0), (1, 0), (1, 1)])
     g2 = shapely.linestrings([(0, 0), (1, 0)])

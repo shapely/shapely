@@ -36,8 +36,10 @@ add_project_arguments(_global_c_args, language: 'c')
 gen_version = files('generate_version.py')
 fs = import('fs')
 if fs.exists('_version.py')
+    # when building from an sdist, _version.py already exists and should be installed
     py.install_sources('_version.py', subdir: 'shapely')
 else
+    # when building directly from the git repo (editable install, pip install ., etc)
     custom_target(
         'write_version_file',
         output: '_version.py',
@@ -47,6 +49,7 @@ else
         install: true,
         install_dir: py.get_install_dir() / 'shapely',
     )
+    # for when making an sdist
     meson.add_dist_script(py, gen_version, '--outfile', '_version.py')
 endif
 

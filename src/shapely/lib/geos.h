@@ -223,8 +223,8 @@ GEOSGeometry* create_box(GEOSContextHandle_t ctx, double xmin, double ymin, doub
                          double ymax, char ccw);
 extern enum ShapelyErrorCode create_point(GEOSContextHandle_t ctx, double x, double y,
                                           double* z, int handle_nan, GEOSGeometry** out);
-GEOSGeometry* PyGEOSForce2D(GEOSContextHandle_t ctx, GEOSGeometry* geom);
-GEOSGeometry* PyGEOSForce3D(GEOSContextHandle_t ctx, GEOSGeometry* geom, double z);
+GEOSGeometry* PyGEOSForce2D(GEOSContextHandle_t ctx, const GEOSGeometry* geom);
+GEOSGeometry* PyGEOSForce3D(GEOSContextHandle_t ctx, const GEOSGeometry* geom, double z);
 
 enum ShapelyHandleNan { SHAPELY_HANDLE_NAN_ALLOW, SHAPELY_HANDLE_NAN_SKIP, SHAPELY_HANDLE_NANS_ERROR };
 
