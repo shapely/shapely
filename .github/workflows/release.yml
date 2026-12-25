@@ -83,6 +83,14 @@ jobs:
             baseimage: musllinux_1_2_aarch64
             cibw_build: "*musllinux_aarch64"
             arch: aarch64
+          - os: ubuntu-24.04-riscv
+            baseimage: manylinux_2_39_riscv64
+            cibw_build: "*manylinux_riscv64"
+            arch: riscv64
+          - os: ubuntu-24.04-riscv
+            baseimage: musllinux_1_2_riscv64
+            cibw_build: "*musllinux_riscv64"
+            arch: riscv64
     env:
       basetag: 2026.10.26-1
 
@@ -121,6 +129,14 @@ jobs:
         run: cp ci/wheelbuilder/LICENSE_GEOS .
         shell: bash
 
+      # pypa/cibuildwheel only runs setup-python on X64/ARM64; system python3 on
+      # ubuntu-24.04-riscv has pip 24.0 (<26.2)
+      - name: Set up Python
+        if: matrix.arch == 'riscv64'
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+
       - name: Build wheels
         uses: pypa/cibuildwheel@c00fd09edf27d24e38c7ca523f71e198115bee93 # v4.4.0
         # While reviewing dependabot updates, check the Security Scan status at
@@ -133,6 +149,11 @@ jobs:
           CIBW_MUSLLINUX_X86_64_IMAGE: ${{ matrix.baseimage }}_geos:${{ env.GEOS_VERSION }}
           CIBW_MANYLINUX_AARCH64_IMAGE: ${{ matrix.baseimage }}_geos:${{ env.GEOS_VERSION }}
           CIBW_MUSLLINUX_AARCH64_IMAGE: ${{ matrix.baseimage }}_geos:${{ env.GEOS_VERSION }}
+          CIBW_MANYLINUX_RISCV64_IMAGE: ${{ matrix.baseimage }}_geos:${{ env.GEOS_VERSION }}
+          CIBW_MUSLLINUX_RISCV64_IMAGE: ${{ matrix.baseimage }}_geos:${{ env.GEOS_VERSION }}
+          # NumPy does not yet publish riscv64 wheels on PyPI (https://github.com/numpy/numpy/issues/30216)
+          CIBW_ENVIRONMENT: ${{ matrix.arch == 'riscv64' && 'PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true' || '' }}
+          CIBW_TEST_ENVIRONMENT: ${{ matrix.arch == 'riscv64' && 'PIP_EXTRA_INDEX_URL=https://pypi.riseproject.dev/simple PIP_PREFER_BINARY=true' || '' }}
 
       - name: Upload artifacts
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
