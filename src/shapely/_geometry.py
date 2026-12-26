@@ -955,6 +955,8 @@ def set_precision(geometry, grid_size, mode="valid_output", **kwargs):
 def force_2d(geometry, **kwargs):
     """Force the dimensionality of a geometry to 2D.
 
+    Z and M coordinates are removed.
+
     Parameters
     ----------
     geometry : Geometry or array_like
@@ -984,8 +986,9 @@ def force_2d(geometry, **kwargs):
 def force_3d(geometry, z=0.0, **kwargs):
     """Force the dimensionality of a geometry to 3D.
 
-    2D geometries will get the provided Z coordinate; Z coordinates of 3D geometries
-    are unchanged (unless they are nan).
+    Geometries without a Z coordinate (XY and XYM) will get the provided Z coordinate;
+    existing Z coordinates (XYZ and XYZM) are unchanged (unless they are nan).
+    M coordinates are removed.
 
     Note that for empty geometries, 3D is only supported for simple geometries
     (non-collections).
