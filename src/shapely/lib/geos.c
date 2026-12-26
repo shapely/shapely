@@ -768,13 +768,18 @@ GEOSGeometry* force_dims_simple(GEOSContextHandle_t ctx, const GEOSGeometry* geo
                                 unsigned int dims, double z) {
   unsigned int actual_dims, n, i, j;
   double coord;
+  char has_z;
   const GEOSCoordSequence* seq = GEOSGeom_getCoordSeq_r(ctx, geom);
 
   /* Investigate the coordinate sequence, return when already of correct dimensionality */
   if (GEOSCoordSeq_getDimensions_r(ctx, seq, &actual_dims) == 0) {
     return NULL;
   }
-  if (actual_dims == dims) {
+  has_z = GEOSHasZ_r(ctx, geom);
+  if (has_z == 2) {
+    return NULL;
+  }
+  if (actual_dims == dims && (dims == 2 || has_z)) {
     return GEOSGeom_clone_r(ctx, geom);
   }
   if (GEOSCoordSeq_getSize_r(ctx, seq, &n) == 0) {
@@ -799,9 +804,23 @@ GEOSGeometry* force_dims_simple(GEOSContextHandle_t ctx, const GEOSGeometry* geo
       }
     }
     if (dims == 3) {
-      if (!GEOSCoordSeq_setZ_r(ctx, seq_new, i, z)) {
-        GEOSCoordSeq_destroy_r(ctx, seq_new);
-        return NULL;
+      if (has_z) {
+        if (!GEOSCoordSeq_getZ_r(ctx, seq, i, &coord)) {
+          GEOSCoordSeq_destroy_r(ctx, seq_new);
+          return NULL;
+        }
+        if (npy_isnan(coord)) {
+          coord = z;
+        }
+        if (!GEOSCoordSeq_setZ_r(ctx, seq_new, i, coord)) {
+          GEOSCoordSeq_destroy_r(ctx, seq_new);
+          return NULL;
+        }
+      } else {
+        if (!GEOSCoordSeq_setZ_r(ctx, seq_new, i, z)) {
+          GEOSCoordSeq_destroy_r(ctx, seq_new);
+          return NULL;
+        }
       }
     }
   }

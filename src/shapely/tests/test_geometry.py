@@ -750,6 +750,168 @@ def test_force_3d(geom, expected):
     assert_geometries_equal(actual, expected)
 
 
+@pytest.mark.skipif(
+    shapely.geos_version < (3, 12, 0),
+    reason="M coordinates not supported with GEOS < 3.12",
+)
+@pytest.mark.parametrize(
+    "geom,expected_2d,expected_3d",
+    [
+        (
+            "POINT M (2 3 5)",
+            "POINT (2 3)",
+            "POINT Z (2 3 4)",
+        ),
+        (
+            "POINT ZM (2 3 10 5)",
+            "POINT (2 3)",
+            "POINT Z (2 3 10)",
+        ),
+        (
+            "POINT ZM (2 3 NaN 5)",
+            "POINT (2 3)",
+            "POINT Z (2 3 4)",
+        ),
+        (
+            "POINT M EMPTY",
+            "POINT EMPTY",
+            "POINT Z EMPTY",
+        ),
+        (
+            "POINT ZM EMPTY",
+            "POINT EMPTY",
+            "POINT Z EMPTY",
+        ),
+        (
+            "LINESTRING M (0 0 1, 1 0 2, 1 1 3)",
+            "LINESTRING (0 0, 1 0, 1 1)",
+            "LINESTRING Z (0 0 4, 1 0 4, 1 1 4)",
+        ),
+        (
+            "LINESTRING ZM (0 0 10 1, 1 0 20 2, 1 1 30 3)",
+            "LINESTRING (0 0, 1 0, 1 1)",
+            "LINESTRING Z (0 0 10, 1 0 20, 1 1 30)",
+        ),
+        (
+            "LINESTRING M EMPTY",
+            "LINESTRING EMPTY",
+            "LINESTRING Z EMPTY",
+        ),
+        (
+            "LINESTRING ZM EMPTY",
+            "LINESTRING EMPTY",
+            "LINESTRING Z EMPTY",
+        ),
+        (
+            "LINEARRING M (0 0 1, 1 0 2, 1 1 3, 0 0 1)",
+            "LINEARRING (0 0, 1 0, 1 1, 0 0)",
+            "LINEARRING Z (0 0 4, 1 0 4, 1 1 4, 0 0 4)",
+        ),
+        (
+            "LINEARRING ZM (0 0 10 1, 1 0 20 2, 1 1 30 3, 0 0 10 1)",
+            "LINEARRING (0 0, 1 0, 1 1, 0 0)",
+            "LINEARRING Z (0 0 10, 1 0 20, 1 1 30, 0 0 10)",
+        ),
+        (
+            (
+                "POLYGON M ((0 0 1, 0 10 2, 10 10 3, 10 0 2, 0 0 1), "
+                "(2 2 6, 2 4 5, 4 4 4, 4 2 5, 2 2 6))"
+            ),
+            "POLYGON ((0 0, 0 10, 10 10, 10 0, 0 0), (2 2, 2 4, 4 4, 4 2, 2 2))",
+            (
+                "POLYGON Z ((0 0 4, 0 10 4, 10 10 4, 10 0 4, 0 0 4), "
+                "(2 2 4, 2 4 4, 4 4 4, 4 2 4, 2 2 4))"
+            ),
+        ),
+        (
+            (
+                "POLYGON ZM ((0 0 10 1, 0 10 20 2, 10 10 30 3, 10 0 20 2, 0 0 10 1), "
+                "(2 2 15 6, 2 4 16 5, 4 4 17 4, 4 2 18 5, 2 2 15 6))"
+            ),
+            "POLYGON ((0 0, 0 10, 10 10, 10 0, 0 0), (2 2, 2 4, 4 4, 4 2, 2 2))",
+            (
+                "POLYGON Z ((0 0 10, 0 10 20, 10 10 30, 10 0 20, 0 0 10), "
+                "(2 2 15, 2 4 16, 4 4 17, 4 2 18, 2 2 15))"
+            ),
+        ),
+        (
+            "POLYGON M EMPTY",
+            "POLYGON EMPTY",
+            "POLYGON Z EMPTY",
+        ),
+        (
+            "POLYGON ZM EMPTY",
+            "POLYGON EMPTY",
+            "POLYGON Z EMPTY",
+        ),
+        (
+            "MULTIPOINT M ((0 0 3), (1 2 5))",
+            "MULTIPOINT ((0 0), (1 2))",
+            "MULTIPOINT Z ((0 0 4), (1 2 4))",
+        ),
+        (
+            "MULTIPOINT ZM ((0 0 10 3), (1 2 20 5))",
+            "MULTIPOINT ((0 0), (1 2))",
+            "MULTIPOINT Z ((0 0 10), (1 2 20))",
+        ),
+        (
+            "MULTILINESTRING M ((0 0 3, 1 2 5))",
+            "MULTILINESTRING ((0 0, 1 2))",
+            "MULTILINESTRING Z ((0 0 4, 1 2 4))",
+        ),
+        (
+            "MULTILINESTRING ZM ((0 0 10 3, 1 2 20 5))",
+            "MULTILINESTRING ((0 0, 1 2))",
+            "MULTILINESTRING Z ((0 0 10, 1 2 20))",
+        ),
+        (
+            "MULTIPOLYGON M (((0 0 1, 2 0 2, 2 2 3, 0 2 2, 0 0 1)))",
+            "MULTIPOLYGON (((0 0, 2 0, 2 2, 0 2, 0 0)))",
+            "MULTIPOLYGON Z (((0 0 4, 2 0 4, 2 2 4, 0 2 4, 0 0 4)))",
+        ),
+        (
+            "MULTIPOLYGON ZM (((0 0 10 1, 2 0 20 2, 2 2 30 3, 0 2 20 2, 0 0 10 1)))",
+            "MULTIPOLYGON (((0 0, 2 0, 2 2, 0 2, 0 0)))",
+            "MULTIPOLYGON Z (((0 0 10, 2 0 20, 2 2 30, 0 2 20, 0 0 10)))",
+        ),
+        (
+            "GEOMETRYCOLLECTION M (POINT M (2 3 5), LINESTRING M (0 0 1, 1 1 2))",
+            "GEOMETRYCOLLECTION (POINT (2 3), LINESTRING (0 0, 1 1))",
+            "GEOMETRYCOLLECTION Z (POINT Z (2 3 4), LINESTRING Z (0 0 4, 1 1 4))",
+        ),
+        (
+            (
+                "GEOMETRYCOLLECTION ZM ("
+                "POINT ZM (2 3 10 5), LINESTRING ZM (0 0 10 1, 1 1 20 2))"
+            ),
+            "GEOMETRYCOLLECTION (POINT (2 3), LINESTRING (0 0, 1 1))",
+            "GEOMETRYCOLLECTION Z (POINT Z (2 3 10), LINESTRING Z (0 0 10, 1 1 20))",
+        ),
+    ],
+)
+def test_force_2d_3d_with_m(geom, expected_2d, expected_3d):
+    g = shapely.from_wkt(geom)
+    exp_2d = shapely.from_wkt(expected_2d)
+    exp_3d = shapely.from_wkt(expected_3d)
+
+    actual_2d = shapely.force_2d(g)
+    assert shapely.get_coordinate_dimension(actual_2d) == 2
+    assert not shapely.has_z(actual_2d)
+    assert not shapely.has_m(actual_2d)
+    assert shapely.equals_identical(actual_2d, exp_2d)
+
+    actual_3d = shapely.force_3d(g, z=4)
+    assert shapely.get_coordinate_dimension(actual_3d) == 3
+    if not actual_3d.is_empty:
+        assert shapely.has_z(actual_3d)
+        assert not shapely.has_m(actual_3d)
+        np.testing.assert_allclose(
+            shapely.get_coordinates(actual_3d, include_z=True),
+            shapely.get_coordinates(exp_3d, include_z=True),
+        )
+    assert shapely.equals_identical(actual_3d, exp_3d)
+
+
 # tests for get_segments()
 
 p1 = [0, 0]
