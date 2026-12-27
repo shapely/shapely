@@ -81,6 +81,22 @@ def test_get_point(geom):
 
 
 @pytest.mark.parametrize(
+    "func, expected",
+    [
+        (shapely.get_start_point, Point(1, 2)),
+        (shapely.get_end_point, Point(5, 6)),
+    ],
+)
+def test_line_endpoints(func, expected):
+    line = LineString([(1, 2), (3, 4), (5, 6)])
+    ring = LinearRing([(0, 0), (1, 0), (1, 1), (0, 0)])
+    assert_geometries_equal(func(line), expected)
+    actual = func([line, ring, empty_line_string, point, polygon, None])
+    assert_geometries_equal(actual[:2], [expected, Point(0, 0)])
+    assert shapely.is_missing(actual[2:]).all()
+
+
+@pytest.mark.parametrize(
     "geom",
     [
         point,

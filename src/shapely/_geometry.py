@@ -16,6 +16,7 @@ __all__ = [
     "force_3d",
     "get_coordinate_dimension",
     "get_dimensions",
+    "get_end_point",
     "get_exterior_ring",
     "get_geometry",
     "get_interior_ring",
@@ -30,6 +31,7 @@ __all__ = [
     "get_rings",
     "get_segments",
     "get_srid",
+    "get_start_point",
     "get_type_id",
     "get_x",
     "get_y",
@@ -259,6 +261,44 @@ def set_srid(geometry, srid, **kwargs):
 
     """
     return lib.set_srid(geometry, np.intc(srid), **kwargs)
+
+
+def get_start_point(geometry, **kwargs):
+    """Return the first point of a LineString or LinearRing.
+
+    Return None for empty lines, other geometry types, or missing values.
+
+    Parameters
+    ----------
+    geometry : Geometry or array_like
+        Geometry or geometries to extract the first point from.
+    **kwargs
+        See :ref:`NumPy ufunc docs <ufuncs.kwargs>` for other keyword arguments.
+
+    See Also
+    --------
+    get_end_point, get_point
+    """
+    return get_point(geometry, 0, **kwargs)
+
+
+def get_end_point(geometry, **kwargs):
+    """Return the last point of a LineString or LinearRing.
+
+    Return None for empty lines, other geometry types, or missing values.
+
+    Parameters
+    ----------
+    geometry : Geometry or array_like
+        Geometry or geometries to extract the last point from.
+    **kwargs
+        See :ref:`NumPy ufunc docs <ufuncs.kwargs>` for other keyword arguments.
+
+    See Also
+    --------
+    get_start_point, get_point
+    """
+    return get_point(geometry, -1, **kwargs)
 
 
 # points
