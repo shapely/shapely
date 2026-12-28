@@ -1,20 +1,40 @@
 Changes
 =======
 
-2.2.0 (unreleased)
+Unreleased (2.3.0, TBD)
+-----------------------
+
+Added:
+
+- A new `recursive` keyword argument has been added to get_parts() (#2566).
+
+Changed:
+
+- All GEOS IllegalArgumentException errors are converted to Python ValueError
+  exceptions (#2510).
+
+Bug fixes:
+
+- Fix treatment of None input geometries in ``coverage_clean``,
+  ``coverage_simplify`` and ``coverage_invalid_edges`` (#2581).
+
+
+2.2.0 (2026-10-07)
 ------------------
 
-Improved performance of the following geometry methods: `area`, `length`,
-`minimum_clearance`, `x`, `y`, `z`, `m`, `has_z`, `has_m`, `is_empty`, `is_ring`,
-`is_closed`, `is_simple`. Benchmarks showed a change of call duration
-from 2.6 microseconds to 0.2 microseconds (on the `Point.x` attribute).
+Shapely 2.2.0 is a feature release with various new functions,
+improvements and bug fixes. Highlights include performance improvements for
+scalar attribute and method calls, and the new ``minimum_width``,
+``coverage_clean``, ``split``, ``transform_coordseq``, and ``get_segments``
+top-level functions.
 
-Improved performance by changing the GEOS context handling. Instead of initializing/finalizing
-on every call, GEOS contexts are reused through a threadlocal. It should give a performance
-increase of about 75 nanoseconds per call.
+Shapely 2.2 supports Python >= 3.11, and binary wheels on PyPI include GEOS 3.14
+and are now also provided for the Windows ARM64 platform.
+Wheels are available for Python 3.15.
 
-Added `transform_coordseq`, which applies a transformation function per coordinate sequence
-in a more performant way than `shapely.ops.transform` does. `shapely.ops.transform` is now deprecated.
+For a full changelog, see
+https://shapely.readthedocs.io/en/latest/release/2.x.html#version-2-2-0
+
 
 2.1.2 (2025-09-24)
 ------------------
