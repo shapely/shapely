@@ -1,6 +1,7 @@
 import warnings
+from collections.abc import Iterable
 from enum import IntEnum
-from typing import Any, Iterable, Literal
+from typing import Any, Literal
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
@@ -966,9 +967,9 @@ def _collection_extract_single(
             f"Invalid/unsupported geometry(type): {geometry}"
         )
 
-    # No parts of the asked base_geometrytype were found: return an empty geometry of the
-    # asked type. For atomic input an empty atomic geometry, for multi-type or
-    # collection input an empty multitype.
+    # No parts of the asked base_geometrytype were found: return an empty
+    # geometry of the asked type. For atomic input an empty atomic geometry,
+    # for multi-type or collection input an empty multitype.
     if isinstance(geometry, BaseMultipartGeometry):
         return BaseGeometryType(base_geometrytype_id).to_multitype()
 
