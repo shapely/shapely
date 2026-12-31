@@ -752,7 +752,7 @@ def collection_extract(
 
     Examples
     --------
-    >>> from shapely import GeometryCollection, Point, LineString
+    >>> from shapely import GeometryCollection, Point, LineString, collection_extract
     >>> gc = GeometryCollection([Point(0, 0), LineString([(0, 0), (1, 1)])])
     >>> collection_extract(gc, base_geometrytype=1)
     <POINT (0 0)>
