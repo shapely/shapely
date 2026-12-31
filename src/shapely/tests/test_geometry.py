@@ -1,10 +1,21 @@
 import warnings
+from typing import cast
 
 import numpy as np
 import pytest
 
 import shapely
-from shapely import LinearRing, LineString, MultiPolygon, Point, Polygon
+from shapely import (
+    LinearRing,
+    LineString,
+    MultiPolygon,
+    Point,
+    Polygon,
+    collection_extract,
+)
+from shapely._geometry import BaseGeometryType, _collection_extract_single
+from shapely.geometry import GeometryCollection, MultiLineString, MultiPoint
+from shapely.geometry.base import BaseGeometry
 from shapely.testing import assert_geometries_equal
 from shapely.tests.common import (
     all_types,
@@ -39,6 +50,360 @@ from shapely.tests.common import (
     polygon_with_hole_z,
     polygon_z,
 )
+
+MULTIPOLY_INVALID_1_COLLAPSING_LINE = MultiPolygon(
+    [
+        Polygon([(0, 0), (0, 10), (10, 0), (10, 10), (0, 0)]),
+        Polygon([(1, 1), (2, 1), (3, 1)]),
+    ]
+)
+LINESTRING_INVALID_2_COLLAPSING_POINT = MultiLineString(
+    [
+        LineString([(0, 0), (5, 0), (10, 0)]),
+        LineString([(1, 1), (1, 1)]),
+    ]
+)
+# Two touching boxes: merging them creates an invalid MultiPolygon (touching rings)
+BOX0_5 = shapely.box(0, 0, 5, 5)
+BOX5_10 = shapely.box(5, 0, 10, 5)
+TOUCHING_POLYGONS = [BOX0_5, BOX5_10]
+
+
+def test_collection_extract():
+    """Base tests."""
+    # Test None input
+    # ---------------
+    assert collection_extract(None, 1) is None
+    assert collection_extract([None], 1) == [None]
+
+    # None elements in array input are preserved
+    result = collection_extract([None, Point((0, 0))], 1)
+    assert isinstance(result, np.ndarray)
+    assert result[0] is None
+    assert result[1] == Point((0, 0))
+
+    # Empty geometry input
+    assert collection_extract(Polygon(), 3) == Polygon()
+    assert collection_extract(Polygon(), 1) == Point()
+
+    # Test dealing with points
+    # ------------------------
+    point = Point((0, 0))
+    multipoint = MultiPoint([point, point])
+    assert collection_extract(point, 1) == point
+    assert collection_extract(multipoint, 1) == multipoint
+    # No lines in a multipoint -> empty multitype of the asked type
+    assert collection_extract(multipoint, 2) == MultiLineString()
+
+    # Test dealing with 0 dim array/scalar
+    # ------------------------------------
+    assert collection_extract(np.array(point), 1) == point
+
+    # Test dealing with mixed geometries
+    # ----------------------------------
+    line = LineString([(0, 0), (0, 1)])
+    poly1 = shapely.box(0, 0, 1, 1)
+    poly2 = shapely.box(2, 0, 3, 1)
+    poly3 = shapely.box(4, 0, 5, 1)
+    multipoly = MultiPolygon([poly2, poly3])
+    geometrycoll = GeometryCollection([point, line, poly1, multipoly])
+    assert collection_extract(geometrycoll, 1) == point
+    assert collection_extract(geometrycoll, BaseGeometryType.POINTS) == point
+    assert collection_extract(geometrycoll, 2) == line
+    assert collection_extract(geometrycoll, BaseGeometryType.LINES) == line
+    assert collection_extract(geometrycoll, 3) == shapely.MultiPolygon(
+        [poly1, poly2, poly3]
+    )
+    assert collection_extract(
+        geometrycoll, BaseGeometryType.POLYGONS
+    ) == shapely.MultiPolygon([poly1, poly2, poly3])
+
+    # Test dealing with deeper nested geometries
+    # ------------------------------------------
+    assert collection_extract(
+        shapely.GeometryCollection(geometrycoll), 3
+    ) == shapely.MultiPolygon([poly1, poly2, poly3])
+
+    # Test dealing with single element ndarray (0 dimension)
+    # ------------------------------------------------------
+    assert collection_extract(np.array(point), 1) == point
+    assert collection_extract(np.array(multipoint), 1) == multipoint
+    assert collection_extract(np.array(multipoint), 2) == MultiLineString()
+
+    assert collection_extract(np.array(geometrycoll), 1) == point
+    assert collection_extract(np.array(geometrycoll), BaseGeometryType.POINTS) == point
+
+
+@pytest.mark.parametrize("input_type", ["ndarray", "list"])
+def test_collection_extract_geometries(input_type):
+    """Test with several geometries as input and extracting only points."""
+    # Prepare test data
+    point = Point((0, 0))
+    multipoint = MultiPoint([point, point])
+    line = LineString([(0, 0), (0, 1)])
+    poly1 = shapely.box(0, 0, 1, 1)
+    poly2 = shapely.box(2, 0, 3, 1)
+    poly3 = shapely.box(4, 0, 5, 1)
+    multipoly = MultiPolygon([poly2, poly3])
+    geometrycoll = GeometryCollection([point, line, poly1, multipoly])
+    input = [point, multipoint, line, poly1, multipoly, geometrycoll]
+    if input_type == "ndarray":
+        input = np.array(input)
+
+    # Run test
+    # Shallow snapshot: geometries are immutable, so element identity is
+    # sufficient to detect the input being written to.
+    before = list(input)
+    result = collection_extract(input, base_geometrytype=1)
+
+    # Check result
+    assert result is not None
+    assert isinstance(result, np.ndarray)
+    assert len(result) == len(input)
+    assert result[0] == point
+    assert result[1] == multipoint
+    # No points in these geometries -> empty point geometry: atomic input gives an
+    # empty atomic geometry, multi input an empty multitype
+    assert result[2] == Point()
+    assert result[3] == Point()
+    assert result[4] == MultiPoint()
+    assert result[5] == point
+
+    # The input must not be modified
+    after = list(input)
+    assert len(after) == len(before)
+    for b, a in zip(before, after, strict=True):
+        assert a is b
+
+
+def test_collection_extract_geometries_base_geometrytypes():
+    """Extract different base geometry types from GeometryCollections."""
+    # Prepare test data
+    point = Point((0, 0))
+    line = LineString([(0, 0), (0, 1)])
+    poly1 = shapely.box(0, 0, 1, 1)
+    poly2 = shapely.box(2, 0, 3, 1)
+    poly3 = shapely.box(4, 0, 5, 1)
+    multipoly = MultiPolygon([poly2, poly3])
+    geometrycoll = GeometryCollection([point, line, poly1, multipoly])
+    input = [geometrycoll] * 4
+    base_geometrytypes = [0, 1, 2, 3]
+
+    # Run test
+    result = collection_extract(input, base_geometrytype=base_geometrytypes)
+
+    # Check result
+    assert result is not None
+    assert isinstance(result, np.ndarray)
+    assert result[0] == geometrycoll
+    assert result[1] == point
+    assert result[2] == line
+    # Multipart parts are flattened and merged into a single multigeometry.
+    assert result[3] == MultiPolygon([poly1, poly2, poly3])
+    assert result[3] == collection_extract(geometrycoll, 3)
+
+
+def test_collection_extract_invalid_params():
+    """Test collection_extract with invalid parameters."""
+    with pytest.raises(ValueError, match="Invalid value for base_geometrytype: 5"):
+        collection_extract(Point((0, 0)), base_geometrytype=5)
+    with pytest.raises(ValueError, match="Invalid value for base_geometrytype: -5"):
+        collection_extract(Point((0, 0)), base_geometrytype=-5)
+    with pytest.raises(ValueError, match="Invalid value for base_geometrytype: None"):
+        collection_extract(Point((0, 0)), base_geometrytype=None)
+    with pytest.raises(ValueError, match="Invalid type for base_geometrytype"):
+        collection_extract(Point((0, 0)), base_geometrytype="invalid")
+
+    # Test lists of different length for geometries vs. base_geometrytypes
+    with pytest.raises(
+        ValueError,
+        match="geometry and base_geometrytype are arraylike, so len must be equal",
+    ):
+        collection_extract([Point((0, 0))], base_geometrytype=[1, 2])
+    with pytest.raises(
+        ValueError, match="single geometry passed, but base_geometrytype is arraylike"
+    ):
+        collection_extract(Point((0, 0)), base_geometrytype=[1, 2])
+
+
+@pytest.mark.parametrize(
+    "collection_poly, expected_result",
+    [
+        # Adjacent polygons: result stays a GeometryCollection, because a multipolygon
+        # where outer rings have a common border is not valid
+        (
+            GeometryCollection(TOUCHING_POLYGONS),
+            GeometryCollection(TOUCHING_POLYGONS),
+        ),
+        # Disjoint polygons: result is a MultiPolygon
+        (
+            GeometryCollection([shapely.box(0, 0, 4, 5), BOX5_10]),
+            MultiPolygon([shapely.box(0, 0, 4, 5), BOX5_10]),
+        ),
+    ],
+    ids=["adjacent", "disjoint"],
+)
+def test_collection_extract_polygons(collection_poly, expected_result):
+    """Test collection_extract for polygons."""
+    # Extract polygons
+    result = collection_extract(collection_poly, base_geometrytype=3)
+
+    assert result == expected_result
+
+    # Same check with arraylike input: a GeometryCollection result must be kept
+    # per row (not replaced by an empty geometry), and None inputs stay None.
+    result = collection_extract(
+        np.array([collection_poly, None], dtype=object), base_geometrytype=3
+    )
+    assert isinstance(result, np.ndarray)
+    assert result[0] == expected_result
+    assert result[1] is None
+
+    # Also when the collection yielding the result is nested.
+    nested = GeometryCollection([collection_poly])
+    result = collection_extract(np.array([nested], dtype=object), base_geometrytype=3)
+    assert isinstance(result, np.ndarray)
+    assert result[0] == expected_result
+
+
+@pytest.mark.parametrize(
+    "parts",
+    [
+        # Touching polygons: merging them creates an invalid MultiPolygon
+        TOUCHING_POLYGONS,
+        # Contains a degenerate polygon that collapses to a line during
+        # make_valid. The line should be removed from the output.
+        list(MULTIPOLY_INVALID_1_COLLAPSING_LINE.geoms),
+    ],
+    ids=["adjacent", "collapsing"],
+)
+@pytest.mark.parametrize(
+    "on_invalid, expected_type",
+    [
+        ("geometrycollection", GeometryCollection),
+        ("keep", MultiPolygon),
+        # Both make_valid options are routed through collection_extract(
+        # base_geometrytype=3), so the output is always polygon-only
+        ("make_valid_linework", (Polygon, MultiPolygon)),
+        ("make_valid_structure", (Polygon, MultiPolygon)),
+    ],
+    ids=["geometrycollection", "keep", "make_valid_linework", "make_valid_structure"],
+)
+def test_collection_extract_on_invalid(on_invalid, expected_type, parts):
+    """Test the on_invalid parameter of collection_extract with invalid results."""
+    result = collection_extract(
+        GeometryCollection(parts), base_geometrytype=3, on_invalid=on_invalid
+    )
+
+    assert isinstance(result, BaseGeometry)
+    assert isinstance(result, expected_type)
+    if on_invalid.startswith("make_valid"):
+        assert result.is_valid
+
+
+def test_collection_extract_on_invalid_raise():
+    """Test that on_invalid='raise' raises ValueError for adjacent polygons."""
+    with pytest.raises(ValueError, match="Invalid MultiPolygon"):
+        collection_extract(
+            GeometryCollection(TOUCHING_POLYGONS),
+            base_geometrytype=3,
+            on_invalid="raise",
+        )
+
+
+def test_collection_extract_on_invalid_warn():
+    """Test that on_invalid='warn' issues a warning and returns the invalid geometry."""
+    with pytest.warns(UserWarning, match="Invalid MultiPolygon"):
+        result = collection_extract(
+            GeometryCollection(TOUCHING_POLYGONS),
+            base_geometrytype=3,
+            on_invalid="warn",
+        )
+    assert isinstance(result, MultiPolygon)
+    assert not result.is_valid
+
+
+def test_collection_extract_on_invalid_invalid_value():
+    """Test that an invalid on_invalid value raises ValueError."""
+    with pytest.raises(ValueError, match="Invalid value for on_invalid"):
+        collection_extract(
+            GeometryCollection(TOUCHING_POLYGONS),
+            base_geometrytype=3,
+            on_invalid=cast("Any", "invalid_value"),
+        )
+
+
+def test_collection_extract_multi_consistency():
+    """Single geometry input and arraylike rows must give the same result."""
+    poly_a = shapely.box(0, 0, 10, 10)
+    poly_b = shapely.box(10, 0, 20, 10)  # touches poly_a
+    poly_c = shapely.box(30, 0, 40, 10)
+    inputs = [
+        (MultiPolygon([poly_a, poly_c]), 3),  # valid
+        (MultiPolygon([poly_a, poly_b]), 3),  # invalid: touching rings
+        (MultiPolygon(), 3),  # empty
+        (MultiPoint([(0, 0), (1, 1)]), 1),  # valid
+        (MultiPoint(), 1),  # empty
+        (MultiLineString([[(0, 0), (1, 1)]]), 2),  # valid
+        (MultiLineString(), 2),  # empty
+        (MultiPolygon([poly_a, poly_c]), 1),  # wrong type
+    ]
+    for geometry, base_geometrytype in inputs:
+        single = collection_extract(geometry, base_geometrytype)
+        result = collection_extract(
+            np.array([geometry], dtype=object), base_geometrytype
+        )
+        assert isinstance(result, np.ndarray)
+        assert result[0] == single
+
+
+def test_collection_extract_single_edge_cases():
+    """Test _collection_extract_single edge cases: None input and 0-dim ndarray."""
+    # None input returns None
+    assert _collection_extract_single(None, 1) is None
+
+    # 0-dim ndarray raises an error
+    point = Point((0, 0))
+    with pytest.raises(
+        ValueError, match="input geometry is a 1-element ndarray, extract it using"
+    ):
+        _collection_extract_single(cast("Any", np.array(point)), 2)
+
+
+@pytest.mark.parametrize(
+    "base_geometrytype_id, geometries, expected_type, expected_count",
+    [
+        (
+            1,
+            [Point((0, 0)), Point((1, 1)), Point((2, 2)), LineString([(0, 0), (0, 1)])],
+            MultiPoint,
+            3,
+        ),
+        (
+            2,
+            [
+                LineString([(0, 0), (0, 1)]),
+                LineString([(1, 1), (1, 2)]),
+                LineString([(2, 2), (2, 3)]),
+                Point((0, 0)),
+            ],
+            MultiLineString,
+            3,
+        ),
+    ],
+)
+def test_collection_extract_collection_multiple_parts(
+    base_geometrytype_id, geometries, expected_type, expected_count
+):
+    """Test extracting multiple parts of the same type from a GeometryCollection.
+
+    Multiple points/linestrings should be merged into a single
+    MultiPoint/MultiLineString.
+    """
+    coll = GeometryCollection(geometries)
+    result = collection_extract(coll, base_geometrytype_id)
+    assert isinstance(result, expected_type)
+    assert len(result.geoms) == expected_count
 
 
 def test_get_num_points():
