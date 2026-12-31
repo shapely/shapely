@@ -57,12 +57,6 @@ MULTIPOLY_INVALID_1_COLLAPSING_LINE = MultiPolygon(
         Polygon([(1, 1), (2, 1), (3, 1)]),
     ]
 )
-LINESTRING_INVALID_2_COLLAPSING_POINT = MultiLineString(
-    [
-        LineString([(0, 0), (5, 0), (10, 0)]),
-        LineString([(1, 1), (1, 1)]),
-    ]
-)
 # Two touching boxes: merging them creates an invalid MultiPolygon (touching rings)
 BOX0_5 = shapely.box(0, 0, 5, 5)
 BOX5_10 = shapely.box(5, 0, 10, 5)

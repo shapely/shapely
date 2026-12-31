@@ -697,7 +697,7 @@ OnInvalidType = Literal[
 
 def collection_extract(
     geometry,
-    base_geometrytype: int | ArrayLike | None = None,
+    base_geometrytype: int | ArrayLike,
     on_invalid: OnInvalidType = "geometrycollection",
 ) -> BaseGeometry | NDArray[np.object_] | None:
     """Extract the parts from the input that comply with the type specified.
@@ -713,7 +713,7 @@ def collection_extract(
     ----------
     geometry : Geometry or array_like
         Geometry or geometries to extract parts from.
-    base_geometrytype : int or array_like, optional
+    base_geometrytype : int or array_like
         The type of geometries to keep in the output. Either one or an
         array_like of BaseGeometryType or an int with one of the following
         values: 0: all, 1: points, 2: lines, 3: polygons.
@@ -722,7 +722,8 @@ def collection_extract(
             default 'geometrycollection'
         How to handle invalid geometries that can be created when merging
         polygons into a MultiPolygon (touching/overlapping rings make a
-        MultiPolygon invalid). One of:
+        MultiPolygon invalid). Only used when ``base_geometrytype=3``
+        (polygons); ignored for other types. One of:
 
         - 'raise': Raise ValueError.
         - 'warn': Issue warning and return invalid geometry.
@@ -752,25 +753,26 @@ def collection_extract(
 
     Examples
     --------
-    >>> from shapely import GeometryCollection, Point, LineString, collection_extract
+    >>> import shapely
+    >>> from shapely import GeometryCollection, Point, LineString
     >>> gc = GeometryCollection([Point(0, 0), LineString([(0, 0), (1, 1)])])
-    >>> collection_extract(gc, base_geometrytype=1)
+    >>> shapely.collection_extract(gc, base_geometrytype=1)
     <POINT (0 0)>
     """
     if geometry is None:
         return None
     geometry = _extract_0dim_ndarray(geometry)
 
-    def to_base_geometrytype_id(pri_type) -> int:
-        if isinstance(pri_type, int | np.integer):
-            if pri_type not in [0, 1, 2, 3]:
-                raise ValueError(f"Invalid value for base_geometrytype: {pri_type}")
-        elif pri_type is None:
+    def to_base_geometrytype_id(base_type) -> int:
+        if isinstance(base_type, int | np.integer):
+            if base_type not in [0, 1, 2, 3]:
+                raise ValueError(f"Invalid value for base_geometrytype: {base_type}")
+        elif base_type is None:
             raise ValueError("Invalid value for base_geometrytype: None")
         else:
-            raise ValueError(f"Invalid type for base_geometrytype: {type(pri_type)}")
+            raise ValueError(f"Invalid type for base_geometrytype: {type(base_type)}")
 
-        return pri_type
+        return base_type
 
     # Single geometry.
     if not _is_arraylike(geometry):
@@ -847,7 +849,7 @@ def collection_extract(
         # geometry individually.
         assert isinstance(base_geometrytype, Iterable)
         base_geometrytype_ids = [
-            to_base_geometrytype_id(pri_type) for pri_type in base_geometrytype
+            to_base_geometrytype_id(base_type) for base_type in base_geometrytype
         ]
         if len(base_geometrytype_ids) != len(geometry):
             raise ValueError(
@@ -860,9 +862,9 @@ def collection_extract(
         result = np.array(
             [
                 _collection_extract_single(
-                    geometry=geom, base_geometrytype_id=pri_id, on_invalid=on_invalid
+                    geometry=geom, base_geometrytype_id=base_id, on_invalid=on_invalid
                 )
-                for geom, pri_id in zip(geometry, base_geometrytype_ids, strict=True)
+                for geom, base_id in zip(geometry, base_geometrytype_ids, strict=True)
             ]
         )
 
@@ -986,7 +988,16 @@ def _extract_0dim_ndarray(geometry: Any) -> Any:
 
 
 def _is_arraylike(a: Any) -> bool:
-    return not isinstance(a, str) and hasattr(a, "__len__")
+    """Check if the input is array-like (list, tuple, ndarray, etc.).
+
+    Excludes strings, dicts, sets, and other non-sequence types that have
+    ``__len__`` but are not valid geometry collections.
+    """
+    if isinstance(a, (str, bytes, dict, set)):
+        return False
+    return isinstance(a, (list, tuple, np.ndarray)) or (
+        hasattr(a, "__len__") and hasattr(a, "__getitem__")
+    )
 
 
 def _kept_types_mask(
@@ -1079,8 +1090,8 @@ def _validate_multipolygon(
         # Linework can return collapsed lower-dimensional parts (lines, points)
         # alongside the polygons, so extract only polygons.
         # on_invalid="keep" is used because make_valid output is already valid.
-        extracted = collection_extract(
-            validated, base_geometrytype=3, on_invalid="keep"
+        extracted = _collection_extract_single(
+            validated, base_geometrytype_id=3, on_invalid="keep"
         )
         assert isinstance(extracted, BaseGeometry)
         return extracted
