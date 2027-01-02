@@ -127,6 +127,25 @@ def test_collection_extract():
     assert collection_extract(np.array(geometrycoll), 1) == point
     assert collection_extract(np.array(geometrycoll), BaseGeometryType.POINTS) == point
 
+    # Test dealing with empty parts in a geometrycollection
+    # ------------------------------------------------------
+    # Empty parts are dropped before merging, like collect does: shapely cannot
+    # create multi-geometries with empty members. A single remaining part is
+    # returned as-is.
+    assert collection_extract(GeometryCollection([Point(), point]), 1) == point
+    assert collection_extract(GeometryCollection([Polygon(), poly1]), 3) == poly1
+    # An empty nested collection must not change the result
+    assert (
+        collection_extract(GeometryCollection([GeometryCollection(), point]), 1)
+        == point
+    )
+    # All parts empty -> empty multitype of the asked type (collection input)
+    assert collection_extract(GeometryCollection([Point(), Point()]), 1) == MultiPoint()
+    assert (
+        collection_extract(GeometryCollection([Polygon(), Polygon()]), 3)
+        == MultiPolygon()
+    )
+
 
 @pytest.mark.parametrize("input_type", ["ndarray", "list"])
 def test_collection_extract_geometries(input_type):
@@ -207,6 +226,11 @@ def test_collection_extract_invalid_params():
         collection_extract(Point((0, 0)), base_geometrytype=None)
     with pytest.raises(ValueError, match="Invalid type for base_geometrytype"):
         collection_extract(Point((0, 0)), base_geometrytype="invalid")
+    # bool is a subclass of int, but is not a valid base_geometrytype
+    with pytest.raises(ValueError, match="Invalid type for base_geometrytype"):
+        collection_extract(Point((0, 0)), base_geometrytype=True)
+    with pytest.raises(ValueError, match="Invalid type for base_geometrytype"):
+        collection_extract(Point((0, 0)), base_geometrytype=False)
 
     # Test lists of different length for geometries vs. base_geometrytypes
     with pytest.raises(
@@ -323,6 +347,24 @@ def test_collection_extract_on_invalid_invalid_value():
         collection_extract(
             GeometryCollection(TOUCHING_POLYGONS),
             base_geometrytype=3,
+            on_invalid=cast("Any", "invalid_value"),
+        )
+
+    # The value must be validated even when no MultiPolygon is created
+    with pytest.raises(ValueError, match="Invalid value for on_invalid"):
+        collection_extract(
+            Point(0, 0), base_geometrytype=1, on_invalid=cast("Any", "invalid_value")
+        )
+    with pytest.raises(ValueError, match="Invalid value for on_invalid"):
+        collection_extract(
+            np.array([Point(0, 0)]),
+            base_geometrytype=1,
+            on_invalid=cast("Any", "invalid_value"),
+        )
+    with pytest.raises(ValueError, match="Invalid value for on_invalid"):
+        collection_extract(
+            [Point(0, 0)],
+            base_geometrytype=[1],
             on_invalid=cast("Any", "invalid_value"),
         )
 
