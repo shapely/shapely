@@ -1,6 +1,10 @@
+import warnings
+from collections.abc import Iterable
 from enum import IntEnum
+from typing import Any, Literal, get_args
 
 import numpy as np
+from numpy.typing import ArrayLike, NDArray
 
 from shapely import _geometry_helpers, lib
 from shapely._enum import ParamEnum
@@ -8,10 +12,21 @@ from shapely.decorators import (
     deprecate_positional,
     requires_geos,
 )
-from shapely.geometry.base import BaseMultipartGeometry
+from shapely.geometry import (
+    GeometryCollection,
+    LineString,
+    MultiLineString,
+    MultiPoint,
+    MultiPolygon,
+    Point,
+    Polygon,
+)
+from shapely.geometry.base import BaseGeometry, BaseMultipartGeometry
 
 __all__ = [
+    "BaseGeometryType",
     "GeometryType",
+    "collection_extract",
     "force_2d",
     "force_3d",
     "get_coordinate_dimension",
@@ -51,6 +66,99 @@ class GeometryType(IntEnum):
     MULTILINESTRING = 5
     MULTIPOLYGON = 6
     GEOMETRYCOLLECTION = 7
+
+
+class BaseGeometryType(ParamEnum):
+    """The enumeration of base geometry types for collection extraction.
+
+    Attributes
+    ----------
+    ALL : int
+        Value 0, representing all geometry types.
+    POINTS : int
+        Value 1, representing point geometries.
+    LINES : int
+        Value 2, representing line geometries.
+    POLYGONS : int
+        Value 3, representing polygon geometries.
+    """
+
+    ALL = 0
+    POINTS = 1
+    LINES = 2
+    POLYGONS = 3
+
+    @property
+    def geometrytypes(self) -> tuple:
+        """Return the Shapely geometry classes for this base geometry type.
+
+        Returns
+        -------
+        tuple
+            Tuple of Shapely geometry classes (e.g., ``(Point, MultiPoint)``).
+        """
+        return {
+            BaseGeometryType.POINTS: (Point, MultiPoint),
+            BaseGeometryType.LINES: (LineString, MultiLineString),
+            BaseGeometryType.POLYGONS: (Polygon, MultiPolygon),
+        }[self]
+
+    @property
+    def geometrytype_ids(self) -> tuple:
+        """Return the GEOS type IDs for this base geometry type.
+
+        Returns
+        -------
+        tuple
+            Tuple of GEOS geometry type ID integers.
+        """
+        return {
+            BaseGeometryType.ALL: tuple(t.value for t in GeometryType if t.value >= 0),
+            BaseGeometryType.POINTS: (
+                GeometryType.POINT.value,
+                GeometryType.MULTIPOINT.value,
+            ),
+            BaseGeometryType.LINES: (
+                GeometryType.LINESTRING.value,
+                GeometryType.MULTILINESTRING.value,
+            ),
+            BaseGeometryType.POLYGONS: (
+                GeometryType.POLYGON.value,
+                GeometryType.MULTIPOLYGON.value,
+            ),
+        }[self]
+
+    @property
+    def to_multitype(self) -> type:
+        """Return the multi geometry class for this base geometry type.
+
+        Returns
+        -------
+        type
+            The multi geometry class (e.g., ``MultiPoint``, ``MultiLineString``,
+            ``MultiPolygon``).
+        """
+        return {
+            BaseGeometryType.POINTS: MultiPoint,
+            BaseGeometryType.LINES: MultiLineString,
+            BaseGeometryType.POLYGONS: MultiPolygon,
+        }[self]
+
+    @property
+    def to_singletype(self) -> type:
+        """Return the single geometry class for this base geometry type.
+
+        Returns
+        -------
+        type
+            The single geometry class (e.g., ``Point``, ``LineString``,
+            ``Polygon``).
+        """
+        return {
+            BaseGeometryType.POINTS: Point,
+            BaseGeometryType.LINES: LineString,
+            BaseGeometryType.POLYGONS: Polygon,
+        }[self]
 
 
 # generic
@@ -574,6 +682,404 @@ def get_num_interior_rings(geometry, **kwargs):
 
 
 # collections
+
+# Policy for handling invalid geometries that can be created when merging polygons
+# into a MultiPolygon (touching/overlapping rings make a MultiPolygon invalid).
+OnInvalidType = Literal[
+    "raise",
+    "warn",
+    "keep",
+    "geometrycollection",
+    "make_valid_linework",
+    "make_valid_structure",
+]
+
+
+def collection_extract(
+    geometry,
+    base_geometrytype: int | ArrayLike,
+    on_invalid: OnInvalidType = "geometrycollection",
+) -> BaseGeometry | NDArray[np.object_] | None:
+    """Extract the parts from the input that comply with the type specified.
+
+    If multiple polygons are extracted and they are adjacent or overlapping, the
+    resulting MultiPolygon would be invalid. The `on_invalid` parameter
+    determines what is returned in that case. Empty multipart geometries of a
+    kept type are returned as-is.
+
+    .. versionadded:: 2.3.0
+
+    Parameters
+    ----------
+    geometry : Geometry or array_like
+        Geometry or geometries to extract parts from.
+    base_geometrytype : int or array_like
+        The type of geometries to keep in the output. Either one or an
+        array_like of BaseGeometryType or an int with one of the following
+        values: 0: all, 1: points, 2: lines, 3: polygons.
+    on_invalid : {'raise', 'warn', 'keep', 'geometrycollection', \
+            'make_valid_linework', 'make_valid_structure'}, \
+            default 'geometrycollection'
+        How to handle invalid geometries that can be created when merging
+        polygons into a MultiPolygon (touching/overlapping rings make a
+        MultiPolygon invalid). Only used when ``base_geometrytype=3``
+        (polygons); ignored for other types. One of:
+
+        - 'raise': Raise ValueError.
+        - 'warn': Issue warning and return invalid geometry.
+        - 'keep': Return invalid geometry as-is.
+        - 'geometrycollection': Return GeometryCollection of the parts (the
+          default).
+        - 'make_valid_linework': Apply shapely.make_valid with
+          method='linework'.
+        - 'make_valid_structure': Apply shapely.make_valid with
+          method='structure'.
+
+    Returns
+    -------
+    Geometry or ndarray
+        Geometry or array of geometries containing only parts of the base
+        geometry type specified. If no parts of the requested type are found,
+        an empty geometry of the requested type is returned: an empty atomic
+        geometry for atomic input, an empty multitype for multi-type or
+        collection input. For None input geometries, the result is also None.
+
+    Raises
+    ------
+    ValueError
+        If geometry is an unsupported geometry type, base_geometrytype is
+        invalid, on_invalid has an unknown value, or on_invalid is 'raise'
+        and an invalid MultiPolygon would be created.
+
+    Examples
+    --------
+    >>> import shapely
+    >>> from shapely import GeometryCollection, Point, LineString
+    >>> gc = GeometryCollection([Point(0, 0), LineString([(0, 0), (1, 1)])])
+    >>> shapely.collection_extract(gc, base_geometrytype=1)
+    <POINT (0 0)>
+    """
+    if on_invalid not in get_args(OnInvalidType):
+        raise ValueError(f"Invalid value for on_invalid: {on_invalid}")
+
+    if geometry is None:
+        return None
+    geometry = _extract_0dim_ndarray(geometry)
+
+    def to_base_geometrytype_id(base_type) -> int:
+        if isinstance(base_type, bool):
+            # bool is a subclass of int, but True/False are not valid types
+            raise ValueError(f"Invalid type for base_geometrytype: {type(base_type)}")
+        elif isinstance(base_type, int | np.integer):
+            if base_type not in [0, 1, 2, 3]:
+                raise ValueError(f"Invalid value for base_geometrytype: {base_type}")
+        elif base_type is None:
+            raise ValueError("Invalid value for base_geometrytype: None")
+        else:
+            raise ValueError(f"Invalid type for base_geometrytype: {type(base_type)}")
+
+        return base_type
+
+    # Single geometry.
+    if not _is_arraylike(geometry):
+        if _is_arraylike(base_geometrytype):
+            raise ValueError(
+                "single geometry passed, but base_geometrytype is arraylike"
+            )
+
+        base_geometrytype_id = to_base_geometrytype_id(base_geometrytype)
+        # _collection_extract_single only returns None for None input, which is
+        # already handled above. On no-match it returns an empty geometry of the
+        # asked type: atomic for atomic input, multitype for multi/collection
+        # input.
+        return _collection_extract_single(
+            geometry=geometry,
+            base_geometrytype_id=base_geometrytype_id,
+            on_invalid=on_invalid,
+        )
+
+    # Geometry is arraylike.
+    if not _is_arraylike(base_geometrytype):
+        # One base_geometrytype for all geometries.
+        base_geometrytype_id = to_base_geometrytype_id(base_geometrytype)
+
+        # Lazy import to avoid circular dependency at module load time.
+        from shapely.predicates import is_missing
+
+        # If all geometry needs to be kept, just return the input
+        if base_geometrytype_id == 0:
+            return geometry
+
+        # Note: np.array already copies, so the input is not mutated below.
+        result = np.array(geometry)
+        input_types = get_type_id(result)
+        # Remember which rows were None in the input: they stay None in the output.
+        # Note: get_type_id returns -1 for None.
+        input_is_none = input_types == -1
+
+        # Extract the rows that are GeometryCollections
+        is_collection = input_types == 7
+        result[is_collection] = np.array(
+            [
+                _collection_extract_single(
+                    geometry=geom,
+                    base_geometrytype_id=base_geometrytype_id,
+                    on_invalid=on_invalid,
+                )
+                for geom in result[is_collection]
+            ]
+        )
+
+        # Rows without a result: None inputs stay None, other rows get an empty
+        # geometry of the requested type: an empty atomic geometry for atomic
+        # input, an empty multitype for multi-type or collection input.
+        # Non-collection rows of a wrong type were never extracted, so they have
+        # no result. Collection rows were extracted above and already got their
+        # result or empty geometry from _collection_extract_single; only a None
+        # extraction result counts as "no result" for them.
+        no_result = ~_kept_types_mask(input_types, base_geometrytype_id)
+        no_result[is_collection] = is_missing(result[is_collection])
+        no_result &= ~input_is_none
+        if no_result.any():
+            # Type ids 4-7 are the multi-type geometries and geometrycollections.
+            is_multi_input = (input_types >= 4) & (input_types <= 7)
+            result[no_result & ~is_multi_input] = BaseGeometryType(
+                base_geometrytype_id
+            ).to_singletype()
+            result[no_result & is_multi_input] = BaseGeometryType(
+                base_geometrytype_id
+            ).to_multitype()
+
+    else:
+        # Arraylike base_geometrytype: extract the base_geometrytype specified for each
+        # geometry individually.
+        assert isinstance(base_geometrytype, Iterable)
+        base_geometrytype_ids = [
+            to_base_geometrytype_id(base_type) for base_type in base_geometrytype
+        ]
+        if len(base_geometrytype_ids) != len(geometry):
+            raise ValueError(
+                "geometry and base_geometrytype are arraylike, so len must be equal"
+            )
+
+        # Every row is extracted individually, so each row gets its own empty
+        # geometry of the asked type on no-match (atomic for atomic input,
+        # multitype for multi/collection input); None inputs stay None.
+        result = np.array(
+            [
+                _collection_extract_single(
+                    geometry=geom, base_geometrytype_id=base_id, on_invalid=on_invalid
+                )
+                for geom, base_id in zip(geometry, base_geometrytype_ids, strict=True)
+            ]
+        )
+
+    return result
+
+
+def _collection_extract_single(
+    geometry: BaseGeometry | None,
+    base_geometrytype_id: int,
+    on_invalid: OnInvalidType = "geometrycollection",
+) -> BaseGeometry | None:
+    """Extract the requested base type from a collection for a single geometry."""
+    if geometry is None:
+        return None
+    if base_geometrytype_id == 0:
+        return geometry
+    if isinstance(geometry, np.ndarray) and np.ndim(geometry) == 0:
+        # geometry is a single-element ndarray: this is not supported
+        raise ValueError(
+            "input geometry is a 1-element ndarray, extract it using geometry.item()"
+        )
+
+    if isinstance(geometry, MultiPoint | Point):
+        if base_geometrytype_id == 1:
+            return geometry
+    elif isinstance(geometry, LineString | MultiLineString):
+        if base_geometrytype_id == 2:
+            return geometry
+    elif isinstance(geometry, MultiPolygon | Polygon):
+        if base_geometrytype_id == 3:
+            return geometry
+    elif isinstance(geometry, GeometryCollection):
+        # Lazy imports to avoid circular dependency at module load time.
+        from shapely.predicates import is_empty
+
+        parts = get_parts(geometry, recursive=True)
+        keep = (get_dimensions(parts) == base_geometrytype_id - 1) & ~is_empty(parts)
+        results = parts[keep]
+
+        if len(results) == 0:
+            # No matching parts: empty multitype of the asked type.
+            return BaseGeometryType(base_geometrytype_id).to_multitype()
+        elif len(results) == 1:
+            return results[0]
+
+        # Merge into a single multigeometry.
+        # Lazy import to avoid circular dependency at module load time.
+        from shapely.creation import multilinestrings, multipoints, multipolygons
+
+        if base_geometrytype_id == 1:
+            result = multipoints(results)
+        elif base_geometrytype_id == 2:
+            result = multilinestrings(results)
+        else:  # base_geometrytype_id == 3
+            result = multipolygons(results)
+            # A multipolygon with touching rings is not valid, so the on_invalid
+            # policy determines what is returned in that case.
+            assert isinstance(result, MultiPolygon)
+            result = _validate_multipolygon(result, results.tolist(), on_invalid)
+
+        assert isinstance(result, BaseGeometry)
+        return result
+    else:
+        # Unreachable: all shapely geometry types are handled.
+        raise ValueError(  # pragma: no cover
+            f"Invalid/unsupported geometry(type): {geometry}"
+        )
+
+    # No parts of the asked base_geometrytype were found: return an empty
+    # geometry of the asked type. For atomic input an empty atomic geometry,
+    # for multi-type or collection input an empty multitype.
+    if isinstance(geometry, BaseMultipartGeometry):
+        return BaseGeometryType(base_geometrytype_id).to_multitype()
+
+    return BaseGeometryType(base_geometrytype_id).to_singletype()
+
+
+def _extract_0dim_ndarray(geometry: Any) -> Any:
+    """Extract the geometry from a 0-dimensional ndarray, if applicable."""
+    # If the geometry is a 0 dimension ndarray, return it as simple geometry
+    if isinstance(geometry, np.ndarray) and np.ndim(geometry) == 0:
+        return geometry.item()
+
+    return geometry
+
+
+def _is_arraylike(a: Any) -> bool:
+    """Check if the input is array-like (list, tuple, ndarray, etc.).
+
+    Excludes strings, dicts, sets, and other non-sequence types that have
+    ``__len__`` but are not valid geometry collections.
+    """
+    if isinstance(a, (str, bytes, dict, set)):
+        return False
+    return isinstance(a, (list, tuple, np.ndarray)) or (
+        hasattr(a, "__len__") and hasattr(a, "__getitem__")
+    )
+
+
+def _kept_types_mask(
+    types: NDArray[np.integer], base_geometrytype_id: int
+) -> NDArray[np.bool_]:
+    """Return a boolean mask of the `types` values kept by the base_geometrytype.
+
+    Parameters
+    ----------
+    types : ndarray of int
+        Array of GEOS geometry type IDs.
+    base_geometrytype_id : int
+        The base geometry type ID to filter by.
+
+    Returns
+    -------
+    ndarray of bool
+        Boolean mask indicating which types are kept.
+
+    Notes
+    -----
+    Fast alternative to np.isin, which has a large fixed overhead, especially
+    for small arrays. For small arrays a Python-level loop with set membership
+    is fastest, as it avoids the fixed dispatch overhead of several numpy
+    operations; for larger arrays the vectorized loop below wins.
+    """
+    type_ids = BaseGeometryType(base_geometrytype_id).geometrytype_ids
+    if types.size <= 32:
+        id_set = set(type_ids)
+        return np.array([t in id_set for t in types.tolist()], dtype=bool)
+    mask = np.zeros_like(types, dtype=bool)
+    for type_id in type_ids:
+        mask |= types == type_id
+    return mask
+
+
+def _validate_multipolygon(
+    result: MultiPolygon,
+    parts: list[BaseGeometry],
+    on_invalid: OnInvalidType,
+) -> BaseGeometry:
+    """Validate the polygon result and apply the on_invalid policy.
+
+    Parameters
+    ----------
+    result : MultiPolygon
+        The MultiPolygon that was created, possibly invalid.
+    parts : list of BaseGeometry
+        The original polygon parts that were merged into the MultiPolygon.
+    on_invalid : {'raise', 'warn', 'keep', 'geometrycollection', \
+            'make_valid_linework', 'make_valid_structure'}
+        The policy to apply when the MultiPolygon is invalid:
+
+        - 'raise': Raise a ValueError.
+        - 'warn': Issue a warning and return the invalid MultiPolygon.
+        - 'keep': Return the invalid MultiPolygon as-is.
+        - 'geometrycollection': Return a GeometryCollection of the parts.
+        - 'make_valid_linework': Apply shapely.make_valid with
+          method='linework'.
+        - 'make_valid_structure': Apply shapely.make_valid with
+          method='structure'.
+
+    Returns
+    -------
+    BaseGeometry
+        The result geometry according to the on_invalid policy. If the
+        MultiPolygon is valid, it is returned as-is regardless of the policy
+        (except for 'keep', which skips the validity check entirely).
+
+    Raises
+    ------
+    ValueError
+        If on_invalid is 'raise' and the MultiPolygon is invalid.
+    """
+    # Lazy import to avoid circular dependency at module load time.
+    from shapely.constructive import make_valid
+
+    # "keep" returns as-is without the expensive is_valid check.
+    if on_invalid == "keep":
+        return result
+
+    if result.is_valid:
+        return result
+
+    if on_invalid == "geometrycollection":
+        return GeometryCollection(parts)
+    elif on_invalid == "make_valid_linework":
+        validated = make_valid(result, method="linework")
+        # Linework can return collapsed lower-dimensional parts (lines, points)
+        # alongside the polygons, so extract only polygons.
+        # on_invalid="keep" is used because make_valid output is already valid.
+        extracted = _collection_extract_single(
+            validated, base_geometrytype_id=3, on_invalid="keep"
+        )
+        assert isinstance(extracted, BaseGeometry)
+        return extracted
+    elif on_invalid == "make_valid_structure":
+        return make_valid(result, method="structure", keep_collapsed=False)
+    elif on_invalid == "warn":
+        warnings.warn(
+            "Invalid MultiPolygon created (touching/overlapping rings), "
+            "returning as-is. Use on_invalid to control this behaviour.",
+            stacklevel=3,
+        )
+        return result
+    elif on_invalid == "raise":
+        raise ValueError(
+            "Invalid MultiPolygon would be created (touching/overlapping rings). "
+            "Use on_invalid to control this behaviour."
+        )
+    else:
+        raise ValueError(f"Invalid value for on_invalid: {on_invalid}")
 
 
 def get_geometry(geometry, index, **kwargs):
